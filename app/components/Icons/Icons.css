@@ -1,0 +1,29 @@
+@reference "../../app.css";
+
+.icon-house-logo {
+  @apply w-7 h-7 text-cyan-400;
+}
+
+.icon-warning {
+  @apply w-4 h-4 text-red-400;
+}
+
+.icon-flame {
+  @apply w-5 h-5;
+}
+
+.icon-lock {
+  @apply w-5 h-5;
+}
+
+.icon-bolt {
+  @apply w-5 h-5;
+}
+
+.icon-biohazard {
+  @apply w-5 h-5;
+}
+
+.icon-shield-check {
+  @apply w-5 h-5;
+}

@@ -1,0 +1,49 @@
+@reference "../../app.css";
+
+.event-console-section {
+  @apply flex flex-col gap-2 flex-1 min-h-0;
+}
+
+.event-console-title-wrapper {
+  @apply flex items-center gap-1.5 text-xs font-mono font-bold tracking-wider text-cyan-400;
+}
+
+.event-console-subtitle {
+  @apply text-[11px] text-slate-400;
+}
+
+.event-console-log-container {
+  @apply flex flex-col gap-2.5 p-3 rounded-lg bg-[#0c1017] border border-slate-800/80 font-mono text-[11px] flex-1 min-h-[100px] max-h-48 overflow-y-auto;
+}
+
+.event-log-entry {
+  @apply flex items-start gap-2 leading-relaxed;
+}
+
+.event-log-timestamp {
+  @apply text-slate-500 shrink-0;
+}
+
+.event-log-body {
+  @apply flex flex-col sm:flex-row sm:gap-1.5 break-words;
+}
+
+.event-log-category {
+  @apply font-bold shrink-0;
+}
+
+.event-cat-amber {
+  @apply text-amber-500;
+}
+
+.event-cat-red {
+  @apply text-red-400;
+}
+
+.event-cat-cyan {
+  @apply text-cyan-400;
+}
+
+.event-log-message {
+  @apply text-slate-300 font-sans text-xs;
+}

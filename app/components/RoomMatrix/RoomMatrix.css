@@ -1,0 +1,69 @@
+@reference "../../app.css";
+
+.room-matrix-section {
+  @apply flex flex-col gap-2.5;
+}
+
+.room-matrix-title-wrapper {
+  @apply flex items-center gap-1.5 text-xs font-mono font-bold tracking-wider text-cyan-400;
+}
+
+.room-matrix-subtitle {
+  @apply text-[11px] text-slate-400;
+}
+
+.room-matrix-list {
+  @apply flex flex-col gap-2.5;
+}
+
+.room-matrix-item {
+  @apply flex items-center justify-between p-2 rounded-md transition-colors cursor-pointer border;
+}
+
+.room-matrix-item.selected {
+  @apply bg-cyan-950/20 border-cyan-500/40;
+}
+
+.room-matrix-item.unselected {
+  @apply bg-transparent border-transparent hover:bg-slate-900/40 hover:border-slate-800/40;
+}
+
+.room-matrix-info {
+  @apply flex flex-col;
+}
+
+.room-matrix-room-name {
+  @apply text-xs font-medium text-slate-100;
+}
+
+.room-matrix-floor-tag {
+  @apply px-1 py-0.5 rounded text-[9px] font-mono font-bold bg-slate-800/80 text-cyan-400 border border-slate-700/50;
+}
+
+.room-matrix-room-status {
+  @apply text-[10px] font-mono tracking-wider text-slate-400 uppercase;
+}
+
+.room-matrix-actions {
+  @apply flex items-center gap-1.5;
+}
+
+.room-matrix-badge-btn {
+  @apply px-1.5 py-0.5 rounded text-[10px] font-mono font-bold border transition-colors;
+}
+
+.room-matrix-badge-btn.active {
+  @apply border-cyan-800 bg-[#0b1720] text-cyan-400 hover:border-cyan-500;
+}
+
+.room-matrix-badge-btn.inactive {
+  @apply border-slate-800 bg-slate-900/60 text-slate-500 hover:border-slate-700;
+}
+
+.room-matrix-badge-btn.unlocked {
+  @apply border-red-500/70 bg-[#250d12] text-red-400 hover:border-red-400;
+}
+
+.room-matrix-badge-btn.locked {
+  @apply border-cyan-800 bg-[#0b1720] text-cyan-400 hover:border-cyan-500;
+}
