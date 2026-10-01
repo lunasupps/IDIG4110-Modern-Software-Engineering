@@ -45,11 +45,11 @@
 }
 
 .floorplan-image-wrapper {
-  @apply relative max-w-full max-h-full h-full w-auto aspect-1454/1293 flex items-center justify-center;
+  @apply relative w-full h-full flex items-center justify-center;
 }
 
 .floorplan-image {
-  @apply w-full h-full object-contain rounded select-none pointer-events-none;
+  @apply w-full h-full object-fill rounded select-none pointer-events-none;
 }
 
 .floorplan-room-highlight {

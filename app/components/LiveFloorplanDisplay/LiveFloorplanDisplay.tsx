@@ -68,8 +68,6 @@ export function LiveFloorplanDisplay({
     selectedRoom.floor === undefined ||
     String(selectedRoom.floor) === String(floor);
 
-  const [aspectRatio, setAspectRatio] = React.useState<number | undefined>(1454 / 1293);
-
   const currentCoords = isSelectedRoomOnActiveFloor
     ? selectedRoom?.highlightCoordinates ||
       (selectedRoom?.id ? roomCoordinates[selectedRoom.id.toLowerCase()] : roomCoordinates["kitchen"])
@@ -116,20 +114,11 @@ export function LiveFloorplanDisplay({
 
       {/* Main Floorplan Container */}
       <div className="floorplan-viewport">
-        <div
-          className="floorplan-image-wrapper"
-          style={aspectRatio ? { aspectRatio: `${aspectRatio}` } : undefined}
-        >
+        <div className="floorplan-image-wrapper">
           <img
             src={currentImageSrc}
             alt={`Floorplan Level ${floor}`}
             className="floorplan-image"
-            onLoad={(e) => {
-              const { naturalWidth, naturalHeight } = e.currentTarget;
-              if (naturalWidth && naturalHeight) {
-                setAspectRatio(naturalWidth / naturalHeight);
-              }
-            }}
           />
 
           {/* Interactive / Dynamic Room Overlay */}
