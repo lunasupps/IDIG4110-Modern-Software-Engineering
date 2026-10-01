@@ -1,0 +1,25 @@
+@reference "../../app.css";
+
+.sys-hotkeys-section {
+  @apply flex flex-col gap-2 pt-2;
+}
+
+.sys-hotkeys-header {
+  @apply text-[11px] font-mono font-bold tracking-wider text-slate-400;
+}
+
+.sys-hotkeys-list {
+  @apply flex flex-col gap-2;
+}
+
+.sys-hotkeys-item {
+  @apply flex items-center justify-between text-xs text-slate-300;
+}
+
+.sys-hotkeys-label {
+  @apply text-[11px] text-slate-400;
+}
+
+.sys-hotkeys-kbd {
+  @apply px-2 py-0.5 rounded bg-slate-900 border border-slate-700/80 font-mono text-[10px] text-cyan-300 shadow-sm;
+}

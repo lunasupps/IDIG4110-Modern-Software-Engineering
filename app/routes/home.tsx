@@ -1,13 +1,14 @@
 import type { Route } from "./+types/home";
-import { Welcome } from "~/welcome/welcome";
+import { DigitalTwinDashboard } from "~/components/DigitalTwinDashboard";
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Smart-home Digital Twin" },
-    { name: "course", content: "IDIG4110-Modern-Software-Engineering" },
+    { title: "Smarthome Digital Twin" },
+    { name: "course", content: "IDIG4110 Modern Software Engineering" },
+    { name: "description", content: "Digital Twin dashboard for smart home management" },
   ];
 }
 
 export default function Home() {
-  return <Welcome />;
+  return <DigitalTwinDashboard />;
 }

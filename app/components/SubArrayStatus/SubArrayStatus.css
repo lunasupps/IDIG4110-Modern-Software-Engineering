@@ -1,0 +1,29 @@
+@reference "../../app.css";
+
+.subarray-section {
+  @apply flex flex-col gap-2 pt-1;
+}
+
+.subarray-header {
+  @apply text-[11px] font-mono font-bold tracking-wider text-cyan-400;
+}
+
+.subarray-list {
+  @apply flex flex-col gap-1.5;
+}
+
+.subarray-item {
+  @apply flex items-center justify-between text-xs;
+}
+
+.subarray-label {
+  @apply text-slate-400 font-sans text-xs;
+}
+
+.subarray-value-wrapper {
+  @apply flex items-baseline font-mono text-slate-200 font-medium;
+}
+
+.subarray-unit {
+  @apply ml-1 text-[11px] text-slate-400;
+}
