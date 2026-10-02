@@ -1,14 +1,14 @@
 import "./DigitalTwinDashboard.css";
 import React, { useState, useEffect } from "react";
 import { Header } from "../Header";
-import { RoomMatrix } from "~/components";
-import { SystemRules } from "~/components";
-import { SysHotkeys } from "~/components";
-import { LiveFloorplanDisplay } from "~/components";
-import { ChaosEngineSuite } from "~/components";
-import { RealTimeTelemetry } from "~/components";
-import { SubArrayStatus } from "~/components";
-import { EventConsole } from "~/components";
+import { RoomMatrix } from "../index";
+import { SystemRules } from "../index";
+import { SysHotkeys } from "../index";
+import { LiveFloorplanDisplay } from "../index";
+import { ChaosEngineSuite } from "../index";
+import { RealTimeTelemetry } from "../index";
+import { SubArrayStatus } from "../index";
+import { EventConsole } from "../index";
 import type {
   RoomNode,
   FloorLevel,
@@ -18,7 +18,7 @@ import type {
   EventLogItem,
   HotkeyItem,
   ChaosScenarioItem,
-} from "~/types/digital-twin";
+} from "../../types/digital-twin";
 
 export interface DigitalTwinDashboardProps {
   title?: string;

@@ -1,6 +1,6 @@
 # Framework Mode
 
-Framework Mode is React Router's full-stack mode. It uses the React Router Vite plugin, route config in `app/routes.ts`, route modules, generated route types, and rendering strategies such as SSR, SPA mode, and pre-rendering.
+Framework Mode is React Router's full-stack mode. It uses the React Router Vite plugin, route config in `../../../../app/routes.ts`, route modules, generated route types, and rendering strategies such as SSR, SPA mode, and pre-rendering.
 
 Use this reference after the main skill identifies a Framework Mode app.
 
@@ -30,7 +30,7 @@ Always check the `[MODES: framework, ...]` marker in a doc before applying it.
 
 ## Framework Shape
 
-Examples usually assume the default `appDirectory` of `app`. Check `react-router.config.ts` before assuming exact paths.
+Examples usually assume the default `appDirectory` of `app`. Check `../../../../../react-router.config.ts` before assuming exact paths.
 
 Look for these files and conventions:
 
@@ -58,7 +58,7 @@ export default function Product({ loaderData }: Route.ComponentProps) {
 
 ## Route Configuration
 
-Framework apps use `app/routes.ts`. Many apps use file-system routing via `flatRoutes()`, but manual route config is also supported.
+Framework apps use `../../../../app/routes.ts`. Many apps use file-system routing via `flatRoutes()`, but manual route config is also supported.
 
 Before editing routes, read:
 
@@ -100,7 +100,7 @@ Use generated `Route.*` types from `./+types/<route>` for route module args and 
 
 ## Layout and Root Route Rules
 
-- `app/root.tsx` is the root route and should contain global document/app shell concerns.
+- `../../../../app/root.tsx` is the root route and should contain global document/app shell concerns.
 - Put global providers, app-wide nav, app-wide footer, scripts/meta/links, and document structure in `root.tsx` when appropriate.
 - Use nested routes/layout routes for section-specific layouts.
 - Do not flatten routes that should share UI or data boundaries.
@@ -201,7 +201,7 @@ react-router/docs/how-to/middleware.md
 react-router/docs/explanation/sessions-and-cookies.md
 ```
 
-Middleware and context APIs are version/config sensitive. Check the installed React Router version and the app's `react-router.config.ts` before implementing.
+Middleware and context APIs are version/config sensitive. Check the installed React Router version and the app's `../../../../../react-router.config.ts` before implementing.
 
 ## RSC Framework
 

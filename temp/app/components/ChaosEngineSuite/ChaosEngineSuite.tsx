@@ -8,7 +8,7 @@ import {
   BiohazardIcon,
   ShieldCheckIcon,
 } from "../Icons";
-import type { ChaosScenarioItem } from "~/types/digital-twin";
+import type { ChaosScenarioItem } from "../../types/digital-twin";
 
 export interface ChaosEngineSuiteProps {
   scenarios?: ChaosScenarioItem[];

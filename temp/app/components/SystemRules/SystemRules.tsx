@@ -1,6 +1,6 @@
 import "./SystemRules.css";
 import React from "react";
-import type { SystemRule } from "~/types/digital-twin";
+import type { SystemRule } from "../../types/digital-twin";
 
 export interface SystemRulesProps {
   rules?: SystemRule[];

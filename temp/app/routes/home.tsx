@@ -1,5 +1,5 @@
 import type { Route } from "./+types/home";
-import { DigitalTwinDashboard } from "~/components/DigitalTwinDashboard";
+import { DigitalTwinDashboard } from "../components/DigitalTwinDashboard";
 
 export function meta({}: Route.MetaArgs) {
   return [

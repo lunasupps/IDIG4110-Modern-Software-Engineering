@@ -1,6 +1,6 @@
 import "./LiveFloorplanDisplay.css";
 import React from "react";
-import type { FloorLevel, RoomNode } from "~/types/digital-twin";
+import type { FloorLevel, RoomNode } from "../../types/digital-twin";
 
 export interface LiveFloorplanDisplayProps {
   imageSrc?: string;

@@ -1,6 +1,6 @@
 import "./SubArrayStatus.css";
 import React from "react";
-import type { SubArrayMetric } from "~/types/digital-twin";
+import type { SubArrayMetric } from "../../types/digital-twin";
 
 export interface SubArrayStatusProps {
   metrics?: SubArrayMetric[];

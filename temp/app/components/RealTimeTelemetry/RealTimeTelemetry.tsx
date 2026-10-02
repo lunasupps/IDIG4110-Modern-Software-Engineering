@@ -1,6 +1,6 @@
 import "./RealTimeTelemetry.css";
 import React from "react";
-import type { RoomTelemetry, TelemetryMetric } from "~/types/digital-twin";
+import type { RoomTelemetry, TelemetryMetric } from "../../types/digital-twin";
 
 export interface RealTimeTelemetryProps {
   telemetry?: RoomTelemetry;

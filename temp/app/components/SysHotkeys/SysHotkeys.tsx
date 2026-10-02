@@ -1,6 +1,6 @@
 import "./SysHotkeys.css";
 import React from "react";
-import type { HotkeyItem } from "~/types/digital-twin";
+import type { HotkeyItem } from "../../types/digital-twin";
 
 export interface SysHotkeysProps {
   hotkeys?: HotkeyItem[];

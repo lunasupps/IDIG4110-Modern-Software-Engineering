@@ -1,6 +1,6 @@
 import "./RoomMatrix.css";
 import React from "react";
-import type { RoomNode } from "~/types/digital-twin";
+import type { RoomNode } from "../../types/digital-twin";
 
 export interface RoomMatrixProps {
   rooms?: RoomNode[];

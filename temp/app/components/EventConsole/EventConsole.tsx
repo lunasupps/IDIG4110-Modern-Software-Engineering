@@ -1,6 +1,6 @@
 import "./EventConsole.css";
 import React from "react";
-import type { EventLogItem, EventSeverity } from "~/types/digital-twin";
+import type { EventLogItem, EventSeverity } from "../../types/digital-twin";
 
 export interface EventConsoleProps {
   events?: EventLogItem[];

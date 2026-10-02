@@ -30,7 +30,7 @@ Look for:
 
 - `unstable_reactRouterRSC` imported from `@react-router/dev/vite`
 - `@vitejs/plugin-rsc`
-- `vite.config.ts` with `plugins: [reactRouterRSC(), rsc()]`
+- `../../../../../vite.config.ts` with `plugins: [reactRouterRSC(), rsc()]`
 - Framework route modules plus RSC route exports
 - RSC entry files such as `entry.rsc`
 

@@ -17,15 +17,15 @@ Do not apply Framework/Data patterns to a Declarative app unless you are intenti
 Use Framework Mode guidance when you see:
 
 - `@react-router/dev` in dependencies
-- `react-router.config.ts`
-- `app/routes.ts`
-- `app/entry.server.tsx` and/or `app/entry.client.tsx` files
-- route modules under `app/routes/`
+- `../../../../react-router.config.ts`
+- `../../../app/routes.ts`
+- `../../../app` and/or `../../../app` files
+- route modules under `../../../app/routes`
 - route exports like `loader`, `action`, `clientLoader`, `clientAction`, `ErrorBoundary`, `meta`, `links`, or `headers`
 - imports from `./+types/...`
 - the React Router Vite plugin from `@react-router/dev/vite`
 
-Framework examples usually use the default `app/` directory, but check `react-router.config.ts` for a custom `appDirectory` before assuming exact paths.
+Framework examples usually use the default `../../../app` directory, but check `react-router.config.ts` for a custom `appDirectory` before assuming exact paths.
 
 Then read `references/framework-mode.md`.
 
