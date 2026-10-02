@@ -9,3 +9,11 @@ type DeviceEvent struct {
 	ID    int
 	Value bool
 }
+
+type LiveData struct {
+	Devices []DeviceLive
+}
+
+type EventData struct {
+	Devices []DeviceEvent
+}
