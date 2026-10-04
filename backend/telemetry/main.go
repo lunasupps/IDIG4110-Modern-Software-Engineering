@@ -17,7 +17,8 @@ func main() {
 	fmt.Printf("Event Devices: %v\n", eventDevices)
 
 	if len(liveDevices) > 0 {
-		utils.ChangeState(liveDevices[0], 5.0)
+		start := liveDevices[0].Value.(float64)
+		utils.ChangeState(liveDevices[0], start+5.0)
 	}
 	if len(eventDevices) > 0 {
 		utils.ChangeState(eventDevices[0], true)

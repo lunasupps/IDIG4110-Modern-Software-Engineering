@@ -19,11 +19,8 @@ func CreateDevices(count int) {
 	state.LiveDevices.Devices = make([]*structs.Device, 0, count)
 	state.EventDevices.Devices = make([]*structs.Device, 0, count)
 
+	CreateTemperatureSensors(count, 10.0, 20.0)
 	for range count {
-		state.LiveDevices.Devices = append(state.LiveDevices.Devices, &structs.Device{
-			ID:    generateID(),
-			Value: 0.0,
-		})
 		state.EventDevices.Devices = append(state.EventDevices.Devices, &structs.Device{
 			ID:    generateID(),
 			Value: false,
