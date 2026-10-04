@@ -27,22 +27,20 @@ func main() {
 	fmt.Printf("Live Devices after change: %v\n", liveDevices)
 	fmt.Printf("Event Devices after change: %v\n", eventDevices)
 
-	sensors := utils.GetLiveDevices()
+	sensors := utils.CreateTemperatureSensors(1, 18, 24)
 
-	for _, d := range sensors {
-		d.Value = 21.0
-	}
 	eng := engine.New()
 	eng.Start(sensors, 0.5, time.Second)
+	eng.RandomizeTargets(engine.RandomConfig{
+		MinTemp: 16, MaxTemp: 26,
+		MinWait: 5 * time.Second, MaxWait: 15 * time.Second,
+	})
 
 	go func() {
-		eng.SetTarget(sensors[0].ID, 24.0)
-		eng.SetTarget(sensors[1].ID, 18.0)
-		time.Sleep(8 * time.Second)
-		eng.SetTarget(sensors[0].ID, 20.0)
-		time.Sleep(8 * time.Second)
+		time.Sleep(60 * time.Second)
 		eng.Stop()
 	}()
+
 	for r := range eng.Readings() {
 		fmt.Printf("sensor %d: %.1f°C at %s\n", r.DeviceID, r.Value, r.Timestamp.Format("15:04:05"))
 	}

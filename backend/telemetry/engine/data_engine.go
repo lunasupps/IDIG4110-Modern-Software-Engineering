@@ -3,6 +3,7 @@ package engine
 import (
 	"context"
 	"fmt"
+	"math/rand/v2"
 	"sync"
 	"telemetry/structs"
 	"telemetry/utils"
@@ -16,6 +17,12 @@ type TempEngine struct {
 	wg      sync.WaitGroup
 	out     chan structs.Reading
 	targets map[int]chan float64 //Device IDs
+}
+
+// Config struct for randomization of temperature targets
+type RandomConfig struct {
+	MinTemp, MaxTemp float64
+	MinWait, MaxWait time.Duration
 }
 
 // Creates an engine
@@ -59,6 +66,31 @@ func (e *TempEngine) SetTarget(id int, temp float64) error {
 		return nil
 	case <-e.ctx.Done():
 		return e.ctx.Err()
+	}
+}
+
+// Gives every sensor a random target at random intervals until engine stops
+func (e *TempEngine) RandomizeTargets(cfg RandomConfig) {
+	for id := range e.targets {
+		e.wg.Add(1)
+		go func() {
+			defer e.wg.Done()
+			for {
+				temp := utils.RandomTemp(cfg.MinTemp, cfg.MaxTemp)
+				if err := e.SetTarget(id, temp); err != nil {
+					return
+				}
+				wait := cfg.MinWait
+				if cfg.MaxWait > cfg.MinWait {
+					wait += time.Duration(rand.Int64N(int64(cfg.MaxWait - cfg.MinWait)))
+				}
+				select {
+				case <-time.After(wait):
+				case <-e.ctx.Done():
+					return
+				}
+			}
+		}()
 	}
 }
 
