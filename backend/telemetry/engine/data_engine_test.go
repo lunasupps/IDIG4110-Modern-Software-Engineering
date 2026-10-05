@@ -59,3 +59,27 @@ func TestEngineReachTargetStop(t *testing.T) {
 		t.Fatalf("Readings was not closed after stop was called")
 	}
 }
+
+func TestRandomizeTargetsProducesReadings(t *testing.T) {
+	e := New()
+	e.Start(newSensors(), 0.5, 5*time.Millisecond)
+
+	e.RandomizeTargets(RandomConfig{
+		MinTemp: 22, MaxTemp: 22,
+		MinWait: 10 * time.Millisecond, MaxWait: 20 * time.Millisecond,
+	})
+	defer e.Stop()
+
+	seen := map[int]bool{}
+	timeout := time.After(2 * time.Second)
+	for len(seen) < 2 {
+		select {
+		case r := <-e.Readings():
+			if r.Value == 22.0 {
+				seen[r.DeviceID] = true
+			}
+		case <-timeout:
+			t.Fatalf("Only sensors %v reached random target", seen)
+		}
+	}
+}
