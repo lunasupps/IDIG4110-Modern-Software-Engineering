@@ -28,12 +28,16 @@ func main() {
 	fmt.Printf("Event Devices after change: %v\n", eventDevices)
 
 	sensors := utils.CreateTemperatureSensors(1, 18, 24)
+	doors := utils.CreateEventSensors(3)
 
 	eng := engine.New()
 	eng.Start(sensors, 0.5, time.Second)
 	eng.RandomizeTargets(engine.RandomConfig{
 		MinTemp: 16, MaxTemp: 26,
 		MinWait: 5 * time.Second, MaxWait: 15 * time.Second,
+	})
+	eng.StartEvents(doors, engine.EventConfig{
+		MinWait: 3 * time.Second, MaxWait: 12 * time.Second,
 	})
 
 	go func() {
@@ -42,7 +46,14 @@ func main() {
 	}()
 
 	for r := range eng.Readings() {
-		fmt.Printf("sensor %d: %.1f°C at %s\n", r.DeviceID, r.Value, r.Timestamp.Format("15:04:05"))
+		ts := r.Timestamp.Format("15:04:05")
+		switch v := r.Value.(type) {
+		case float64:
+			fmt.Printf("[%s] sensor %d: %.1f°C\n", ts, r.DeviceID, v)
+		case bool:
+			fmt.Printf("[%s] event %d: %v\n", ts, r.DeviceID, v)
+		}
+
 	}
 	fmt.Println("engine stopped")
 }
