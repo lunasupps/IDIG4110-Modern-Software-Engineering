@@ -50,16 +50,6 @@ export const SmartHomeCanvas = forwardRef<OrbitControlsImpl, SmartHomeCanvasProp
                 <meshStandardMaterial color="#f1f5f9" roughness={0.8} />
               </mesh>
 
-              {/* Front Entrance Stair Steps matching mockup image */}
-              <mesh position={[-0.65, 0.02, 4.7]} receiveShadow castShadow>
-                <boxGeometry args={[2.0, 0.08, 0.5]} />
-                <meshStandardMaterial color="#e2e8f0" roughness={0.8} />
-              </mesh>
-              <mesh position={[-0.65, -0.06, 5.0]} receiveShadow castShadow>
-                <boxGeometry args={[2.2, 0.08, 0.5]} />
-                <meshStandardMaterial color="#e2e8f0" roughness={0.8} />
-              </mesh>
-
               {/* Render Procedural 3D Rooms */}
               {visibleRooms.map((room) => (
                 <Room3D
