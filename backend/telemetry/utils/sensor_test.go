@@ -2,6 +2,7 @@ package utils
 
 import (
 	"context"
+	"telemetry/state"
 	"telemetry/structs"
 	"testing"
 	"time"
@@ -100,5 +101,37 @@ func TestRunTempCancel(t *testing.T) {
 	case <-done:
 	case <-time.After(time.Second):
 		t.Fatalf("RunTemp id not return after cancel")
+	}
+}
+func TestRunTemperatureReportsPower(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+
+	d := &structs.Device{ID: 1, Value: 21.0, PowerKW: 1.5}
+	targets := make(chan float64)
+	out := make(chan structs.Reading)
+
+	go RunTemperature(ctx, d, 0.5, 5*time.Millisecond, targets, out)
+	targets <- 22.0
+
+	select {
+	case r := <-out:
+		if r.PowerKW != 1.5 {
+			t.Fatalf("PowerKW = %v, want 1.5", r.PowerKW)
+		}
+		if r.Kind != structs.KindTemperature {
+			t.Fatalf("Kind = %q, want %q", r.Kind, structs.KindTemperature)
+		}
+	case <-ctx.Done():
+		t.Fatal("timed out waiting for reading")
+	}
+}
+
+func TestCreateTemperatureSensorsPowerRange(t *testing.T) {
+	state.LiveDevices.Devices = nil // start from a clean global state
+	for _, d := range CreateTemperatureSensors(100, 18, 24) {
+		if d.PowerKW < liveMinKW || d.PowerKW > liveMaxKW {
+			t.Fatalf("live PowerKW %v outside [%v, %v]", d.PowerKW, liveMinKW, liveMaxKW)
+		}
 	}
 }

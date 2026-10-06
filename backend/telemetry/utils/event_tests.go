@@ -2,6 +2,7 @@ package utils
 
 import (
 	"context"
+	"telemetry/state"
 	"telemetry/structs"
 	"testing"
 	"time"
@@ -54,5 +55,35 @@ func TestRandomDurationBounds(t *testing.T) {
 	}
 	if got := RandomDuration(time.Second, time.Second); got != time.Second {
 		t.Fatalf("Equal bounds should return bound, got %v", got)
+	}
+}
+
+func TestCreateEventSensorsPowerIsSmall(t *testing.T) {
+	state.EventDevices.Devices = nil
+	for _, d := range CreateEventSensors(100) {
+		if d.PowerKW < eventMinKW || d.PowerKW > eventMaxKW {
+			t.Fatalf("event PowerKW %v outside [%v, %v]", d.PowerKW, eventMinKW, eventMaxKW)
+		}
+	}
+}
+
+func TestRunEventReportsPower(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+
+	d := &structs.Device{ID: 1, Value: false, PowerKW: 0.003}
+	out := make(chan structs.Reading)
+	go RunEvent(ctx, d, time.Millisecond, 5*time.Millisecond, out)
+
+	select {
+	case r := <-out:
+		if r.PowerKW != 0.003 {
+			t.Fatalf("PowerKW = %v, want 0.003", r.PowerKW)
+		}
+		if r.Kind != structs.KindEvent {
+			t.Fatalf("Kind = %q, want %q", r.Kind, structs.KindEvent)
+		}
+	case <-ctx.Done():
+		t.Fatal("timed out waiting for reading")
 	}
 }
