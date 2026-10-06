@@ -21,7 +21,7 @@ func TestMoveToward(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			got := MoveToward(tc.current, tc.target, tc.step)
+			got := moveToward(tc.current, tc.target, tc.step)
 			if got != tc.want {
 				t.Errorf("moveToward(%v, %v, %v) = %v, expected %v", tc.current, tc.target, tc.step, got, tc.want)
 			}

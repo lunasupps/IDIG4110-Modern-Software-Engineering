@@ -8,7 +8,7 @@ import (
 )
 
 // returns next value when stepping from current value towards target value, if next value is the target, it returns the target
-func MoveToward(current, target, step float64) float64 {
+func moveToward(current, target, step float64) float64 {
 	diff := target - current
 	if math.Abs(diff) <= step {
 		return target
@@ -48,7 +48,7 @@ func RunTemperature(ctx context.Context, d *structs.Device, step float64, interv
 				d.MU.Unlock()
 				continue
 			}
-			next := MoveToward(current, target, step)
+			next := moveToward(current, target, step)
 			d.Value = next
 			d.MU.Unlock()
 

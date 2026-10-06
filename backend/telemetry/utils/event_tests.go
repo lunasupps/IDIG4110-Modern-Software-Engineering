@@ -47,13 +47,13 @@ func TestRunEventIgnoresNonBool(t *testing.T) {
 
 func TestRandomDurationBounds(t *testing.T) {
 	for range 1000 {
-		d := RandomDuration(time.Second, 2*time.Second)
+		d := randomDuration(time.Second, 2*time.Second)
 
 		if d < time.Second || d > 2*time.Second {
 			t.Fatalf("Out of range: %v", d)
 		}
 	}
-	if got := RandomDuration(time.Second, time.Second); got != time.Second {
+	if got := randomDuration(time.Second, time.Second); got != time.Second {
 		t.Fatalf("Equal bounds should return bound, got %v", got)
 	}
 }

@@ -8,7 +8,7 @@ import (
 )
 
 // Returns a random duration within the range [lo, hi].
-func RandomDuration(lo, hi time.Duration) time.Duration {
+func randomDuration(lo, hi time.Duration) time.Duration {
 	if hi <= lo {
 		return lo
 	}
@@ -21,7 +21,7 @@ func RunEvent(ctx context.Context, d *structs.Device, minWait, maxWait time.Dura
 		select {
 		case <-ctx.Done():
 			return
-		case <-time.After(RandomDuration(minWait, maxWait)):
+		case <-time.After(randomDuration(minWait, maxWait)):
 		}
 
 		d.MU.Lock()

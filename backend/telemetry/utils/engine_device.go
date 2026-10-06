@@ -16,7 +16,7 @@ const (
 	eventMaxKW = 0.005
 )
 
-func RandomPower(lo, hi float64) float64 {
+func randomPower(lo, hi float64) float64 {
 	p := lo + rand.Float64()*(hi-lo)
 	return math.Round(p*1000) / 1000
 }
@@ -44,7 +44,7 @@ func CreateTemperatureSensors(count int, minTemp, maxTemp float64) []*structs.De
 		sensors = append(sensors, &structs.Device{
 			ID:      generateID(),
 			Value:   RandomTemp(minTemp, maxTemp),
-			PowerKW: RandomPower(liveMinKW, liveMaxKW),
+			PowerKW: randomPower(liveMinKW, liveMaxKW),
 		})
 	}
 	state.LiveDevices.Devices = append(state.LiveDevices.Devices, sensors...)
@@ -58,7 +58,7 @@ func CreateEventSensors(count int) []*structs.Device {
 		sensors = append(sensors, &structs.Device{
 			ID:      generateID(),
 			Value:   false,
-			PowerKW: RandomPower(eventMinKW, eventMaxKW),
+			PowerKW: randomPower(eventMinKW, eventMaxKW),
 		})
 	}
 	state.EventDevices.Devices = append(state.EventDevices.Devices, sensors...)
