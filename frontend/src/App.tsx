@@ -142,7 +142,7 @@ export const App: FC = () => {
           };
         }
 
-        if (scenario === 'gasLeak' && (room.id === 'kitchen' || room.id === 'utility')) {
+        if (scenario === 'gasLeak' && (room.id === 'kitchen' || room.id === 'basement_lounge' || room.id === 'garage')) {
           return {
             ...room,
             telemetry: {

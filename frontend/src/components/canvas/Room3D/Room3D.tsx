@@ -41,6 +41,8 @@ export const Room3D: FC<Room3DProps> = ({
     ? '#a7f3d0'
     : room.color || '#e8dfd8';
 
+  const isBalcony = room.type === 'balcony';
+
   return (
     <group position={[x, y + elevationOffset, z]}>
       {/* 1. Interactive Floor Plate */}
@@ -77,67 +79,130 @@ export const Room3D: FC<Room3DProps> = ({
         />
       </mesh>
 
-      {/* 2. Parametric Architectural Cutaway Walls */}
-      {/* North Wall */}
-      {!isNorthOpen && (
-        <group position={[0, wallHeight / 2 + 0.08, -depth / 2 + wallThickness / 2]}>
-          <mesh castShadow receiveShadow>
-            <boxGeometry args={[width, wallHeight, wallThickness]} />
-            <meshStandardMaterial color={wallColor} roughness={0.7} />
-          </mesh>
-          {/* Dark Charcoal Top Trim / Window frame accent */}
-          <mesh position={[0, wallHeight / 2, 0]}>
-            <boxGeometry args={[width, 0.02, wallThickness + 0.01]} />
-            <meshStandardMaterial color="#334155" roughness={0.5} />
-          </mesh>
+      {/* 2. Architectural Walls or Balustrade Railings */}
+      {isBalcony ? (
+        /* Glass Balustrade Railings for Balcony / Terrace */
+        <group position={[0, 0.08, 0]}>
+          {/* North Glass Railing */}
+          {!isNorthOpen && (
+            <group position={[0, 0.45, -depth / 2 + 0.03]}>
+              <mesh position={[0, 0, 0]}>
+                <boxGeometry args={[width - 0.06, 0.85, 0.03]} />
+                <meshStandardMaterial color="#94a3b8" transparent opacity={0.35} roughness={0.1} />
+              </mesh>
+              <mesh position={[0, 0.44, 0]}>
+                <boxGeometry args={[width, 0.04, 0.06]} />
+                <meshStandardMaterial color="#ffffff" roughness={0.3} metalness={0.6} />
+              </mesh>
+            </group>
+          )}
+          {/* South Glass Railing */}
+          {!isSouthOpen && (
+            <group position={[0, 0.45, depth / 2 - 0.03]}>
+              <mesh position={[0, 0, 0]}>
+                <boxGeometry args={[width - 0.06, 0.85, 0.03]} />
+                <meshStandardMaterial color="#94a3b8" transparent opacity={0.35} roughness={0.1} />
+              </mesh>
+              <mesh position={[0, 0.44, 0]}>
+                <boxGeometry args={[width, 0.04, 0.06]} />
+                <meshStandardMaterial color="#ffffff" roughness={0.3} metalness={0.6} />
+              </mesh>
+            </group>
+          )}
+          {/* East Glass Railing */}
+          {!isEastOpen && (
+            <group position={[width / 2 - 0.03, 0.45, 0]}>
+              <mesh position={[0, 0, 0]}>
+                <boxGeometry args={[0.03, 0.85, depth - 0.06]} />
+                <meshStandardMaterial color="#94a3b8" transparent opacity={0.35} roughness={0.1} />
+              </mesh>
+              <mesh position={[0, 0.44, 0]}>
+                <boxGeometry args={[0.06, 0.04, depth]} />
+                <meshStandardMaterial color="#ffffff" roughness={0.3} metalness={0.6} />
+              </mesh>
+            </group>
+          )}
+          {/* West Glass Railing */}
+          {!isWestOpen && (
+            <group position={[-width / 2 + 0.03, 0.45, 0]}>
+              <mesh position={[0, 0, 0]}>
+                <boxGeometry args={[0.03, 0.85, depth - 0.06]} />
+                <meshStandardMaterial color="#94a3b8" transparent opacity={0.35} roughness={0.1} />
+              </mesh>
+              <mesh position={[0, 0.44, 0]}>
+                <boxGeometry args={[0.06, 0.04, depth]} />
+                <meshStandardMaterial color="#ffffff" roughness={0.3} metalness={0.6} />
+              </mesh>
+            </group>
+          )}
         </group>
-      )}
+      ) : (
+        /* Standard Parametric Architectural Cutaway Walls */
+        <group>
+          {/* North Wall */}
+          {!isNorthOpen && (
+            <group position={[0, wallHeight / 2 + 0.08, -depth / 2 + wallThickness / 2]}>
+              <mesh castShadow receiveShadow>
+                <boxGeometry args={[width, wallHeight, wallThickness]} />
+                <meshStandardMaterial color={wallColor} roughness={0.7} />
+              </mesh>
+              {/* Dark Charcoal Top Trim / Window frame accent */}
+              <mesh position={[0, wallHeight / 2, 0]}>
+                <boxGeometry args={[width, 0.02, wallThickness + 0.01]} />
+                <meshStandardMaterial color="#334155" roughness={0.5} />
+              </mesh>
+            </group>
+          )}
 
-      {/* South Wall */}
-      {!isSouthOpen && (
-        <group position={[0, wallHeight / 2 + 0.08, depth / 2 - wallThickness / 2]}>
-          <mesh castShadow receiveShadow>
-            <boxGeometry args={[width, wallHeight, wallThickness]} />
-            <meshStandardMaterial color={wallColor} roughness={0.7} />
-          </mesh>
-          <mesh position={[0, wallHeight / 2, 0]}>
-            <boxGeometry args={[width, 0.02, wallThickness + 0.01]} />
-            <meshStandardMaterial color="#334155" roughness={0.5} />
-          </mesh>
-        </group>
-      )}
+          {/* South Wall */}
+          {!isSouthOpen && (
+            <group position={[0, wallHeight / 2 + 0.08, depth / 2 - wallThickness / 2]}>
+              <mesh castShadow receiveShadow>
+                <boxGeometry args={[width, wallHeight, wallThickness]} />
+                <meshStandardMaterial color={wallColor} roughness={0.7} />
+              </mesh>
+              <mesh position={[0, wallHeight / 2, 0]}>
+                <boxGeometry args={[width, 0.02, wallThickness + 0.01]} />
+                <meshStandardMaterial color="#334155" roughness={0.5} />
+              </mesh>
+            </group>
+          )}
 
-      {/* East Wall */}
-      {!isEastOpen && (
-        <group position={[width / 2 - wallThickness / 2, wallHeight / 2 + 0.08, 0]}>
-          <mesh castShadow receiveShadow>
-            <boxGeometry args={[wallThickness, wallHeight, depth]} />
-            <meshStandardMaterial color={wallColor} roughness={0.7} />
-          </mesh>
-          <mesh position={[0, wallHeight / 2, 0]}>
-            <boxGeometry args={[wallThickness + 0.01, 0.02, depth]} />
-            <meshStandardMaterial color="#334155" roughness={0.5} />
-          </mesh>
-        </group>
-      )}
+          {/* East Wall */}
+          {!isEastOpen && (
+            <group position={[width / 2 - wallThickness / 2, wallHeight / 2 + 0.08, 0]}>
+              <mesh castShadow receiveShadow>
+                <boxGeometry args={[wallThickness, wallHeight, depth]} />
+                <meshStandardMaterial color={wallColor} roughness={0.7} />
+              </mesh>
+              <mesh position={[0, wallHeight / 2, 0]}>
+                <boxGeometry args={[wallThickness + 0.01, 0.02, depth]} />
+                <meshStandardMaterial color="#334155" roughness={0.5} />
+              </mesh>
+            </group>
+          )}
 
-      {/* West Wall */}
-      {!isWestOpen && (
-        <group position={[-width / 2 + wallThickness / 2, wallHeight / 2 + 0.08, 0]}>
-          <mesh castShadow receiveShadow>
-            <boxGeometry args={[wallThickness, wallHeight, depth]} />
-            <meshStandardMaterial color={wallColor} roughness={0.7} />
-          </mesh>
-          <mesh position={[0, wallHeight / 2, 0]}>
-            <boxGeometry args={[wallThickness + 0.01, 0.02, depth]} />
-            <meshStandardMaterial color="#334155" roughness={0.5} />
-          </mesh>
+          {/* West Wall */}
+          {!isWestOpen && (
+            <group position={[-width / 2 + wallThickness / 2, wallHeight / 2 + 0.08, 0]}>
+              <mesh castShadow receiveShadow>
+                <boxGeometry args={[wallThickness, wallHeight, depth]} />
+                <meshStandardMaterial color={wallColor} roughness={0.7} />
+              </mesh>
+              <mesh position={[0, wallHeight / 2, 0]}>
+                <boxGeometry args={[wallThickness + 0.01, 0.02, depth]} />
+                <meshStandardMaterial color="#334155" roughness={0.5} />
+              </mesh>
+            </group>
+          )}
         </group>
       )}
 
       {/* 3. Interior Procedural Furniture Props */}
       <RoomProps
         type={room.type}
+        roomId={room.id}
+        floor={room.floor}
         width={width}
         depth={depth}
       />
