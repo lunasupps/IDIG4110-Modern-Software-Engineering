@@ -9,7 +9,7 @@ import (
 )
 
 func main() {
-	utils.CreateDevices(10)
+	utils.CreateAllDevices(10)
 	liveDevices := utils.GetLiveDevices()
 	eventDevices := utils.GetEventDevices()
 
