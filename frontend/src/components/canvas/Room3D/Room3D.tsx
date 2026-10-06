@@ -220,6 +220,7 @@ export const Room3D: FC<Room3DProps> = ({
         floor={room.floor}
         width={width}
         depth={depth}
+        telemetry={room.telemetry}
       />
 
       {/* 4. In-Scene 3D Floating HTML Badge */}

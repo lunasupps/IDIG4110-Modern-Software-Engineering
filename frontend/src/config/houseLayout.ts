@@ -414,9 +414,9 @@ export const ROOMS: Room3DConfig[] = [
       devices: [
         {
           id: 'living_lights',
-          name: 'Ceiling lights',
+          name: 'Floor lamp & lights',
           type: 'lights',
-          stateDescription: 'On · Brightness 70%',
+          stateDescription: 'Active · Warm White 2700K',
           isOn: true,
           isInteractive: true,
         },

@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import type { FC } from 'react';
-import type { Room3DConfig } from '../../../types/room3d';
+import type { Room3DConfig, RoomTelemetry } from '../../../types/room3d';
 import './RoomProps.css';
 
 interface RoomPropsProps {
@@ -9,9 +9,11 @@ interface RoomPropsProps {
   floor?: number;
   width: number;
   depth: number;
+  telemetry?: RoomTelemetry;
 }
 
-export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth }) => {
+export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, telemetry }) => {
+  const isLightActive = telemetry?.lightsActive ?? true;
   const lightWood = '#cbb89d';
   const warmOak = '#d4a373';
   const darkWood = '#5c4033';
@@ -171,8 +173,15 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth }) =>
           </mesh>
           <mesh position={[-1.2, 0.42, 0.7]} castShadow>
             <cylinderGeometry args={[0.08, 0.12, 0.16, 12]} />
-            <meshStandardMaterial color="#fef08a" emissive="#fde047" emissiveIntensity={0.4} />
+            <meshStandardMaterial
+              color={isLightActive ? '#fef08a' : '#cbd5e1'}
+              emissive={isLightActive ? '#fde047' : '#000000'}
+              emissiveIntensity={isLightActive ? 0.6 : 0}
+            />
           </mesh>
+          {isLightActive && (
+            <pointLight position={[-1.2, 0.5, 0.7]} color="#fef08a" intensity={1.5} distance={2.5} decay={2} />
+          )}
 
           <mesh position={[1.2, 0.18, 0.7]} castShadow receiveShadow>
             <boxGeometry args={[0.45, 0.36, 0.4]} />
@@ -180,8 +189,15 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth }) =>
           </mesh>
           <mesh position={[1.2, 0.42, 0.7]} castShadow>
             <cylinderGeometry args={[0.08, 0.12, 0.16, 12]} />
-            <meshStandardMaterial color="#fef08a" emissive="#fde047" emissiveIntensity={0.4} />
+            <meshStandardMaterial
+              color={isLightActive ? '#fef08a' : '#cbd5e1'}
+              emissive={isLightActive ? '#fde047' : '#000000'}
+              emissiveIntensity={isLightActive ? 0.6 : 0}
+            />
           </mesh>
+          {isLightActive && (
+            <pointLight position={[1.2, 0.5, 0.7]} color="#fef08a" intensity={1.5} distance={2.5} decay={2} />
+          )}
         </group>
 
         {/* 2. Study Workstation Desk with Ergonomic Chair on South-East Corner */}
@@ -555,16 +571,71 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth }) =>
             <meshStandardMaterial color={warmOak} roughness={0.6} />
           </mesh>
 
-          {/* 5. Standing Floor Lamp & Potted Tree */}
+          {/* 5. Standing Floor Lamp with Dynamic Physical Light Source & Plant */}
           <group position={[-width * 0.38, 0, -depth * 0.25]}>
-            <mesh position={[0, 0.65, 0]} castShadow>
-              <cylinderGeometry args={[0.02, 0.02, 1.3, 8]} />
-              <meshStandardMaterial color={metalBlack} />
+            {/* Circular Metal Base Platter */}
+            <mesh position={[0, 0.02, 0]} castShadow receiveShadow>
+              <cylinderGeometry args={[0.18, 0.2, 0.04, 24]} />
+              <meshStandardMaterial color={metalBlack} metalness={0.8} roughness={0.25} />
             </mesh>
-            <mesh position={[0, 1.25, 0]}>
-              <cylinderGeometry args={[0.15, 0.22, 0.25, 16]} />
-              <meshStandardMaterial color="#fef08a" emissive="#fde047" emissiveIntensity={0.5} />
+
+            {/* Vertical Stand Pole */}
+            <mesh position={[0, 0.7, 0]} castShadow>
+              <cylinderGeometry args={[0.018, 0.018, 1.36, 16]} />
+              <meshStandardMaterial color={metalBlack} metalness={0.8} roughness={0.25} />
             </mesh>
+
+            {/* Brass Neck Fitting & Fixture */}
+            <mesh position={[0, 1.37, 0]} castShadow>
+              <cylinderGeometry args={[0.028, 0.028, 0.06, 16]} />
+              <meshStandardMaterial color="#d4af37" metalness={0.9} roughness={0.15} />
+            </mesh>
+
+            {/* Conical Lamp Shade */}
+            <mesh position={[0, 1.48, 0]} castShadow>
+              <cylinderGeometry args={[0.14, 0.24, 0.28, 24, 1, true]} />
+              <meshStandardMaterial
+                color={isLightActive ? '#fef08a' : '#e2e8f0'}
+                emissive={isLightActive ? '#fde047' : '#000000'}
+                emissiveIntensity={isLightActive ? 1.4 : 0}
+                roughness={0.5}
+                side={2}
+              />
+            </mesh>
+
+            {/* Glowing Bulb Mesh */}
+            <mesh position={[0, 1.42, 0]}>
+              <sphereGeometry args={[0.06, 16, 16]} />
+              <meshStandardMaterial
+                color={isLightActive ? '#ffffff' : '#94a3b8'}
+                emissive={isLightActive ? '#fffbeb' : '#000000'}
+                emissiveIntensity={isLightActive ? 2.5 : 0}
+                roughness={0.1}
+              />
+            </mesh>
+
+            {/* Physical 3D Point Light Source */}
+            <pointLight
+              position={[0, 1.42, 0]}
+              color="#fef08a"
+              intensity={isLightActive ? 6.5 : 0}
+              distance={5.0}
+              decay={2}
+              castShadow={false}
+            />
+
+            {/* Soft Warm Floor Glow Disk under Lamp */}
+            {isLightActive && (
+              <mesh position={[0, 0.005, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+                <circleGeometry args={[0.7, 24]} />
+                <meshBasicMaterial
+                  color="#fef08a"
+                  transparent
+                  opacity={0.18}
+                  depthWrite={false}
+                />
+              </mesh>
+            )}
           </group>
         </group>
       );
@@ -734,8 +805,15 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth }) =>
             </mesh>
             <mesh position={[-1.3, 0.42, 0.7]} castShadow>
               <cylinderGeometry args={[0.08, 0.12, 0.16, 12]} />
-              <meshStandardMaterial color="#fef08a" emissive="#fde047" emissiveIntensity={0.4} />
+              <meshStandardMaterial
+                color={isLightActive ? '#fef08a' : '#cbd5e1'}
+                emissive={isLightActive ? '#fde047' : '#000000'}
+                emissiveIntensity={isLightActive ? 0.6 : 0}
+              />
             </mesh>
+            {isLightActive && (
+              <pointLight position={[-1.3, 0.5, 0.7]} color="#fef08a" intensity={1.5} distance={2.5} decay={2} />
+            )}
 
             <mesh position={[1.3, 0.18, 0.7]} castShadow receiveShadow>
               <boxGeometry args={[0.48, 0.34, 0.42]} />
@@ -743,8 +821,15 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth }) =>
             </mesh>
             <mesh position={[1.3, 0.42, 0.7]} castShadow>
               <cylinderGeometry args={[0.08, 0.12, 0.16, 12]} />
-              <meshStandardMaterial color="#fef08a" emissive="#fde047" emissiveIntensity={0.4} />
+              <meshStandardMaterial
+                color={isLightActive ? '#fef08a' : '#cbd5e1'}
+                emissive={isLightActive ? '#fde047' : '#000000'}
+                emissiveIntensity={isLightActive ? 0.6 : 0}
+              />
             </mesh>
+            {isLightActive && (
+              <pointLight position={[1.3, 0.5, 0.7]} color="#fef08a" intensity={1.5} distance={2.5} decay={2} />
+            )}
           </group>
 
           {/* Full-width Wardrobe Closet on North Wall */}
@@ -861,8 +946,15 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth }) =>
             </mesh>
             <mesh position={[0, 1.22, 0]} castShadow>
               <cylinderGeometry args={[0.1, 0.18, 0.18, 16]} />
-              <meshStandardMaterial color="#fef08a" emissive="#fde047" emissiveIntensity={0.3} />
+              <meshStandardMaterial
+                color={isLightActive ? '#fef08a' : '#cbd5e1'}
+                emissive={isLightActive ? '#fde047' : '#000000'}
+                emissiveIntensity={isLightActive ? 0.8 : 0}
+              />
             </mesh>
+            {isLightActive && (
+              <pointLight position={[0, 1.25, 0]} color="#fef08a" intensity={3.5} distance={3.5} decay={2} />
+            )}
           </group>
 
           {/* ========================================================
