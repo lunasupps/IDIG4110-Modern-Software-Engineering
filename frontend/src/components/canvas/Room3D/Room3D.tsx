@@ -4,7 +4,6 @@ import { DoubleSide } from 'three';
 import { Html } from '@react-three/drei';
 import type { Room3DConfig } from '../../../types/room3d';
 import { RoomProps } from '../RoomProps/RoomProps';
-import './Room3D.css';
 
 interface Room3DProps {
   room: Room3DConfig;
@@ -230,17 +229,21 @@ export const Room3D: FC<Room3DProps> = ({
           position={[0, badgeElevation, 0]}
           center
           distanceFactor={14}
-          wrapperClass="room-3d-html-wrapper"
+          wrapperClass="pointer-events-none select-none"
           style={{ pointerEvents: 'none' }}
         >
           <div
-            className={`room-3d-badge ${
-              isSelected ? 'selected' : hovered ? 'hovered' : 'default'
+            className={`pointer-events-none select-none rounded-full px-2.5 py-1 text-[11px] font-bold tracking-wide capitalize flex items-center gap-1.5 transition-all duration-200 whitespace-nowrap shadow-sm ${
+              isSelected
+                ? 'bg-emerald-800 text-white border-[1.5px] border-emerald-400 scale-110 shadow-lg shadow-emerald-600/30'
+                : hovered
+                ? 'bg-emerald-600 text-white border-[1.5px] border-emerald-200 scale-105'
+                : 'bg-white/95 backdrop-blur-xs text-slate-700 border border-slate-200'
             }`}
           >
             <span>{room.name}</span>
             <span
-              className={`text-[9px] px-1 py-0.2 rounded font-mono ${
+              className={`text-[9px] px-1 py-0.5 rounded font-mono ${
                 isSelected
                   ? 'bg-emerald-900/60 text-emerald-100'
                   : 'bg-slate-100 text-slate-600'

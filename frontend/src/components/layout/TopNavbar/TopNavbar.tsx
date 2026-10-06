@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import type { FC } from 'react';
 import { Home, ChevronDown, Bell, CloudSun } from 'lucide-react';
-import './TopNavbar.css';
 
 interface TopNavbarProps {
   title?: string;
@@ -20,7 +19,7 @@ export const TopNavbar: FC<TopNavbarProps> = ({
   const [notificationCount] = useState(1);
 
   return (
-    <header className="top-navbar-container">
+    <header className="h-[3.75rem] w-full bg-white border-b border-slate-200 flex items-center justify-between pr-6 relative z-30">
       {/* Left: Brand / Home Logo & Project Dropdown */}
       <div className="flex items-center">
         <div className="w-[4.5rem] flex items-center justify-center flex-shrink-0">

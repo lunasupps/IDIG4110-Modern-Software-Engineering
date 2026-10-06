@@ -1,7 +1,6 @@
 import { Fragment } from 'react';
 import type { FC } from 'react';
 import type { Room3DConfig, RoomTelemetry } from '../../../types/room3d';
-import './RoomProps.css';
 
 interface RoomPropsProps {
   type: Room3DConfig['type'];

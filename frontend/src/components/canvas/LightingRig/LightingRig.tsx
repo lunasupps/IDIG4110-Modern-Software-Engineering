@@ -1,5 +1,4 @@
 import type { FC } from 'react';
-import './LightingRig.css';
 
 export const LightingRig: FC = () => {
   return (

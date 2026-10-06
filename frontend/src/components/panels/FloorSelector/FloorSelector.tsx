@@ -2,7 +2,6 @@ import { useState, useRef, useEffect } from 'react';
 import type { FC } from 'react';
 import { Layers, ChevronDown, Check } from 'lucide-react';
 import { FLOORS } from '../../../config/houseLayout';
-import './FloorSelector.css';
 
 interface FloorSelectorProps {
   activeFloor: number | 'all';
@@ -38,7 +37,7 @@ export const FloorSelector: FC<FloorSelectorProps> = ({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="floor-selector-btn"
+        className="bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm font-medium text-slate-700 flex items-center gap-2 shadow-xs transition-all duration-150 cursor-pointer hover:bg-slate-50 hover:border-slate-300 hover:text-slate-900"
         aria-expanded={isOpen}
       >
         <Layers className="w-4 h-4 text-slate-600 stroke-[2]" />

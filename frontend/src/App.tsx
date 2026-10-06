@@ -11,7 +11,6 @@ import { ChaosSimulation } from './components/panels/ChaosSimulation/ChaosSimula
 import { ViewportControls } from './components/panels/ViewportControls/ViewportControls';
 import { RoomInsights } from './components/panels/RoomInsights/RoomInsights';
 import { SmartHomeCanvas } from './components/canvas/SmartHomeCanvas/SmartHomeCanvas';
-import './App.css';
 
 export const App: FC = () => {
   const [activeTab, setActiveTab] = useState<NavigationTab>('home');
@@ -195,7 +194,7 @@ export const App: FC = () => {
   };
 
   return (
-    <div className="app-layout-root">
+    <div className="w-screen h-screen flex flex-col bg-slate-50 text-slate-900 overflow-hidden select-none">
       {/* 1. Top Global Navigation Header */}
       <TopNavbar
         title="Digital Twin"
@@ -205,14 +204,14 @@ export const App: FC = () => {
       />
 
       {/* 2. Main App Content Row */}
-      <div className="app-main-body">
+      <div className="flex flex-1 h-[calc(100vh-3.75rem)] overflow-hidden">
         {/* Left Navigation Sidebar */}
         <LeftSidebar activeTab={activeTab} onTabChange={setActiveTab} />
 
         {/* Center Main 3D Digital Twin Viewport */}
-        <main className="center-visualization-pane">
+        <main className="flex-1 flex flex-col relative bg-slate-50 overflow-hidden">
           {/* Header Bar with Breadcrumb and Controls */}
-          <div className="canvas-header-bar flex flex-col gap-1">
+          <div className="py-6 px-8 bg-slate-50 border-b border-slate-200 z-10 flex flex-col gap-1">
             <div className="flex items-center justify-between">
               <div>
                 <div className="text-xs font-semibold text-slate-400">

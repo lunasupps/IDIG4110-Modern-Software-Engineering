@@ -1,6 +1,5 @@
 import type { FC } from 'react';
 import { Home, Cpu, Activity, BarChart3, HelpCircle, SlidersHorizontal } from 'lucide-react';
-import './LeftSidebar.css';
 
 export type NavigationTab = 'home' | 'devices' | 'events' | 'data' | 'help' | 'settings';
 
@@ -21,7 +20,7 @@ export const LeftSidebar: FC<LeftSidebarProps> = ({
   ];
 
   return (
-    <aside className="left-sidebar-container">
+    <aside className="w-[4.5rem] h-full bg-white border-r border-slate-200 flex flex-col justify-between items-center py-4 shrink-0 z-20">
       {/* Top Main Navigation Items */}
       <div className="flex flex-col gap-2 items-center w-full">
         {topNavItems.map((item) => {
@@ -32,7 +31,11 @@ export const LeftSidebar: FC<LeftSidebarProps> = ({
               key={item.id}
               type="button"
               onClick={() => onTabChange?.(item.id)}
-              className={`left-sidebar-nav-item ${isActive ? 'active' : 'inactive'}`}
+              className={`flex flex-col items-center justify-center w-14 h-14 rounded-xl text-[11px] font-medium transition-all duration-150 cursor-pointer border-0 bg-transparent ${
+                isActive
+                  ? 'bg-emerald-50 text-emerald-800'
+                  : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
+              }`}
               title={item.label}
             >
               <Icon className="w-5 h-5 mb-1 stroke-[1.8]" />
@@ -47,7 +50,11 @@ export const LeftSidebar: FC<LeftSidebarProps> = ({
         <button
           type="button"
           onClick={() => onTabChange?.('help')}
-          className={`left-sidebar-nav-item ${activeTab === 'help' ? 'active' : 'inactive'}`}
+          className={`flex flex-col items-center justify-center w-14 h-14 rounded-xl text-[11px] font-medium transition-all duration-150 cursor-pointer border-0 bg-transparent ${
+            activeTab === 'help'
+              ? 'bg-emerald-50 text-emerald-800'
+              : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
+          }`}
           title="Help & Support"
         >
           <HelpCircle className="w-5 h-5 stroke-[1.8]" />
@@ -55,7 +62,11 @@ export const LeftSidebar: FC<LeftSidebarProps> = ({
         <button
           type="button"
           onClick={() => onTabChange?.('settings')}
-          className={`left-sidebar-nav-item ${activeTab === 'settings' ? 'active' : 'inactive'}`}
+          className={`flex flex-col items-center justify-center w-14 h-14 rounded-xl text-[11px] font-medium transition-all duration-150 cursor-pointer border-0 bg-transparent ${
+            activeTab === 'settings'
+              ? 'bg-emerald-50 text-emerald-800'
+              : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'
+          }`}
           title="System Settings"
         >
           <SlidersHorizontal className="w-5 h-5 stroke-[1.8]" />

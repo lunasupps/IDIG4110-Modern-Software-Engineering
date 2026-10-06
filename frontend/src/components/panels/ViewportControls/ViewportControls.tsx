@@ -1,6 +1,5 @@
 import type { FC } from 'react';
 import { Plus, Minus, RotateCcw } from 'lucide-react';
-import './ViewportControls.css';
 
 interface ViewportControlsProps {
   onZoomIn?: () => void;
@@ -14,11 +13,11 @@ export const ViewportControls: FC<ViewportControlsProps> = ({
   onResetView,
 }) => {
   return (
-    <div className="viewport-zoom-pill">
+    <div className="bg-white border border-slate-200 rounded-xl shadow-md flex flex-col p-1 overflow-hidden">
       <button
         type="button"
         onClick={onZoomIn}
-        className="viewport-zoom-btn"
+        className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-600 bg-transparent border-0 cursor-pointer transition-all duration-150 hover:bg-slate-100 hover:text-slate-900"
         title="Zoom in"
         aria-label="Zoom in"
       >
@@ -30,7 +29,7 @@ export const ViewportControls: FC<ViewportControlsProps> = ({
       <button
         type="button"
         onClick={onZoomOut}
-        className="viewport-zoom-btn"
+        className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-600 bg-transparent border-0 cursor-pointer transition-all duration-150 hover:bg-slate-100 hover:text-slate-900"
         title="Zoom out"
         aria-label="Zoom out"
       >
@@ -43,7 +42,7 @@ export const ViewportControls: FC<ViewportControlsProps> = ({
           <button
             type="button"
             onClick={onResetView}
-            className="viewport-zoom-btn"
+            className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-600 bg-transparent border-0 cursor-pointer transition-all duration-150 hover:bg-slate-100 hover:text-slate-900"
             title="Reset camera view"
             aria-label="Reset camera view"
           >

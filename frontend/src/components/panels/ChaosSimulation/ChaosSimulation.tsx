@@ -1,7 +1,6 @@
 import type { FC } from 'react';
 import { Flame, ShieldAlert, Zap, Wind, Play, RotateCcw, FlaskConical } from 'lucide-react';
 import type { ChaosScenario } from '../../../types/room3d';
-import './ChaosSimulation.css';
 
 interface ChaosSimulationProps {
   activeScenario: ChaosScenario;
@@ -24,7 +23,7 @@ export const ChaosSimulation: FC<ChaosSimulationProps> = ({
   ];
 
   return (
-    <div className="chaos-simulation-card w-full max-w-2xl">
+    <div className="bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl shadow-xl px-5 py-3.5 transition-all duration-200 w-full max-w-2xl">
       {/* Header Row */}
       <div className="flex items-center justify-between mb-2.5">
         <div className="flex items-center gap-2">
@@ -52,7 +51,11 @@ export const ChaosSimulation: FC<ChaosSimulationProps> = ({
               key={sc.id}
               type="button"
               onClick={() => onSelectScenario(isActive ? null : sc.id)}
-              className={`chaos-scenario-btn ${isActive ? 'active' : ''}`}
+              className={`rounded-xl px-4 py-2 text-[13px] font-semibold flex items-center justify-center gap-2 transition-all duration-150 cursor-pointer ${
+                isActive
+                  ? 'bg-red-100 border border-red-400 text-red-800 ring-2 ring-red-500/20'
+                  : 'bg-slate-50 border border-slate-200 text-slate-700 hover:bg-slate-100 hover:border-slate-300 hover:text-slate-900'
+              }`}
             >
               <Icon className={`w-4 h-4 ${isActive ? 'text-rose-600' : 'text-slate-600'}`} />
               <span>{sc.label}</span>

@@ -1,5 +1,4 @@
 import type { FC, ReactNode } from 'react';
-import './MetricCard.css';
 
 interface MetricCardProps {
   icon: ReactNode;
@@ -29,7 +28,7 @@ export const MetricCard: FC<MetricCardProps> = ({
   };
 
   return (
-    <div className="metric-card-container">
+    <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 sm:px-4 flex flex-col gap-1.5 transition-all duration-200 hover:border-slate-300 hover:bg-slate-100">
       {/* Label and Icon Header */}
       <div className="flex items-center gap-1.5 text-slate-500 text-xs font-medium">
         <span className="w-4 h-4 flex items-center justify-center text-slate-500">

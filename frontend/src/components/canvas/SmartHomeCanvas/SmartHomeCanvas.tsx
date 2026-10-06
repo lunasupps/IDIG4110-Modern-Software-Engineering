@@ -5,7 +5,6 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import type { Room3DConfig } from '../../../types/room3d';
 import { Room3D } from '../Room3D/Room3D';
 import { LightingRig } from '../LightingRig/LightingRig';
-import './SmartHomeCanvas.css';
 
 interface SmartHomeCanvasProps {
   activeFloor: number | 'all';
@@ -34,7 +33,7 @@ export const SmartHomeCanvas = forwardRef<OrbitControlsImpl, SmartHomeCanvasProp
     };
 
     return (
-      <div ref={containerRef} className="smart-home-canvas-wrapper">
+      <div ref={containerRef} className="w-full h-full relative cursor-grab active:cursor-grabbing outline-none">
         <Canvas
           camera={{ position: [14, 15, 17], fov: 38 }}
           shadows

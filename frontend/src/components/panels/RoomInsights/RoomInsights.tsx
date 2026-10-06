@@ -18,7 +18,6 @@ import type { Room3DConfig, DeviceItem } from '../../../types/room3d';
 import { FLOORS } from '../../../config/houseLayout';
 import { MetricCard } from '../../common/MetricCard/MetricCard';
 import { DeviceToggle } from '../../common/DeviceToggle/DeviceToggle';
-import './RoomInsights.css';
 
 interface RoomInsightsProps {
   room: Room3DConfig | null;
@@ -39,7 +38,7 @@ export const RoomInsights: FC<RoomInsightsProps> = ({
 
   if (!room) {
     return (
-      <aside className="room-insights-panel p-6 flex flex-col items-center justify-center text-center text-slate-500">
+      <aside className="w-[23rem] h-full bg-white border-l border-slate-200 flex flex-col shrink-0 z-20 overflow-y-auto p-6 items-center justify-center text-center text-slate-500">
         <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-3">
           <Scan className="w-6 h-6 stroke-[1.5]" />
         </div>
@@ -77,7 +76,7 @@ export const RoomInsights: FC<RoomInsightsProps> = ({
   };
 
   return (
-    <aside className="room-insights-panel p-5">
+    <aside className="w-[23rem] h-full bg-white border-l border-slate-200 flex flex-col shrink-0 z-20 overflow-y-auto p-5">
       {/* Top Header Label & Collapse Button */}
       <div className="flex items-center justify-between mb-3 text-slate-400">
         <span className="text-[11px] font-bold tracking-wider uppercase">
@@ -184,9 +183,12 @@ export const RoomInsights: FC<RoomInsightsProps> = ({
         <div className="flex flex-col gap-1 mb-5">
           {room.telemetry.devices?.map((device) => {
             return (
-              <div key={device.id} className="device-item-card">
+              <div
+                key={device.id}
+                className="flex items-center justify-between py-2.5 px-2 rounded-xl transition-colors duration-150 hover:bg-slate-50"
+              >
                 <div className="flex items-center gap-3">
-                  <div className="device-icon-wrapper">
+                  <div className="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center text-slate-700 shrink-0">
                     {getDeviceIcon(device)}
                   </div>
                   <div>
