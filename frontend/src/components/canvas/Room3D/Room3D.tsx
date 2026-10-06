@@ -70,15 +70,6 @@ export const Room3D: FC<Room3DProps> = ({
         />
       </mesh>
 
-      {/* Subtle Architectural Perimeter Floor Base Rim */}
-      <mesh position={[0, 0.082, 0]}>
-        <boxGeometry args={[width + 0.015, 0.008, depth + 0.015]} />
-        <meshStandardMaterial
-          color={isSelected ? '#059669' : '#cbd5e1'}
-          wireframe={true}
-        />
-      </mesh>
-
       {/* 2. Architectural Walls or Balustrade Railings */}
       {isBalcony ? (
         /* Glass Balustrade Railings for Balcony / Terrace */
