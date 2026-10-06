@@ -53,7 +53,6 @@ func main() {
 		case bool:
 			fmt.Printf("[%s] event %d: %v\n", ts, r.DeviceID, v)
 		}
-
 	}
 	fmt.Println("engine stopped")
 }

@@ -18,14 +18,21 @@ func generateID() int {
 func CreateAllDevices(count int) {
 	state.LiveDevices.Devices = make([]*structs.Device, 0, count)
 	state.EventDevices.Devices = make([]*structs.Device, 0, count)
-
+	CreateTemperatureSensors(count, 0.0, 0.0)
 	CreateEventSensors(count)
+}
+
+// Creates count amount of sensors with an initial state randomized between minTemp & maxTemp
+func CreateTemperatureSensors(count int, minTemp, maxTemp float64) []*structs.Device {
+	sensors := make([]*structs.Device, 0, count)
 	for range count {
-		state.LiveDevices.Devices = append(state.LiveDevices.Devices, &structs.Device{
+		sensors = append(sensors, &structs.Device{
 			ID:    generateID(),
-			Value: 0.0,
+			Value: RandomTemp(minTemp, maxTemp),
 		})
 	}
+	state.LiveDevices.Devices = append(state.LiveDevices.Devices, sensors...)
+	return sensors
 }
 
 // Creates count boolean sensors (initially false), registers them as event devices, and returns them.
