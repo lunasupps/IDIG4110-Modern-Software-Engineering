@@ -15,20 +15,30 @@ func generateID() int {
 }
 
 // CreateDevices initializes and populates the global LiveDevices and EventDevices with the specified count of devices.
-func CreateDevices(count int) {
+func CreateAllDevices(count int) {
 	state.LiveDevices.Devices = make([]*structs.Device, 0, count)
 	state.EventDevices.Devices = make([]*structs.Device, 0, count)
 
+	CreateEventSensors(count)
 	for range count {
 		state.LiveDevices.Devices = append(state.LiveDevices.Devices, &structs.Device{
 			ID:    generateID(),
 			Value: 0.0,
 		})
-		state.EventDevices.Devices = append(state.EventDevices.Devices, &structs.Device{
+	}
+}
+
+// Creates count boolean sensors (initially false), registers them as event devices, and returns them.
+func CreateEventSensors(count int) []*structs.Device {
+	sensors := make([]*structs.Device, 0, count)
+	for range count {
+		sensors = append(sensors, &structs.Device{
 			ID:    generateID(),
 			Value: false,
 		})
 	}
+	state.EventDevices.Devices = append(state.EventDevices.Devices, sensors...)
+	return sensors
 }
 
 // GetLiveDevices returns the slice of all live devices from the global state.
