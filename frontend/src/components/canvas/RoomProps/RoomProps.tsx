@@ -381,48 +381,42 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth }) =>
     case 'entrance':
       return (
         <group position={[0, 0, 0]}>
-          {/* North Section: Dark Timber Porch Deck with Modern Bicycle */}
-          <group position={[0, 0, -depth * 0.25]}>
-            {/* Porch Dark Decking Layer */}
-            <mesh position={[0, 0.05, 0]} receiveShadow>
-              <boxGeometry args={[width * 0.95, 0.04, depth * 0.48]} />
-              <meshStandardMaterial color="#475569" roughness={0.8} />
-            </mesh>
+          {/* 1. Dark Slate Entry Welcome Mat */}
+          <mesh position={[0, 0.045, -depth * 0.15]} receiveShadow>
+            <boxGeometry args={[width * 0.7, 0.01, depth * 0.4]} />
+            <meshStandardMaterial color="#334155" roughness={0.9} />
+          </mesh>
 
-            {/* City Bicycle */}
-            <group position={[0, 0.35, 0]} rotation={[0, 0.3, 0]}>
-              {/* Wheels */}
-              <mesh position={[-0.45, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
-                <torusGeometry args={[0.22, 0.02, 8, 24]} />
-                <meshStandardMaterial color={metalBlack} />
-              </mesh>
-              <mesh position={[0.45, 0, 0]} rotation={[0, 0, Math.PI / 2]} castShadow>
-                <torusGeometry args={[0.22, 0.02, 8, 24]} />
-                <meshStandardMaterial color={metalBlack} />
-              </mesh>
-              {/* Bike Frame & Handlebars */}
-              <mesh position={[0, 0.1, 0]} castShadow>
-                <boxGeometry args={[0.7, 0.03, 0.03]} />
-                <meshStandardMaterial color="#0284c7" />
-              </mesh>
-              <mesh position={[0.38, 0.25, 0]} castShadow>
-                <boxGeometry args={[0.03, 0.03, 0.35]} />
-                <meshStandardMaterial color={metalChrome} />
-              </mesh>
-            </group>
-          </group>
-
-          {/* South Section: Indoor Foyer with Shoe/Coat Console */}
-          <group position={[0, 0, depth * 0.25]}>
-            <mesh position={[-width * 0.25, 0.35, 0]} castShadow receiveShadow>
-              <boxGeometry args={[0.35, 0.65, 0.8]} />
+          {/* 2. Slim Entryway Console Table with Mirror */}
+          <group position={[-width * 0.35, 0, 0]}>
+            <mesh position={[0, 0.4, 0]} castShadow receiveShadow>
+              <boxGeometry args={[0.25, 0.75, depth * 0.55]} />
               <meshStandardMaterial color={darkWood} roughness={0.6} />
             </mesh>
-            <mesh position={[-width * 0.25, 0.9, 0]}>
-              <boxGeometry args={[0.02, 0.5, 0.6]} />
-              <meshStandardMaterial color="#f1f5f9" roughness={0.1} metalness={0.8} />
+            {/* Mirror with Backlight */}
+            <mesh position={[-0.1, 1.0, 0]}>
+              <boxGeometry args={[0.02, 0.45, depth * 0.45]} />
+              <meshStandardMaterial color="#f8fafc" roughness={0.1} metalness={0.8} />
             </mesh>
           </group>
+
+          {/* 3. Smart Touchscreen Security Intercom Terminal */}
+          <group position={[width * 0.45, 0.95, -depth * 0.1]}>
+            <mesh castShadow>
+              <boxGeometry args={[0.03, 0.22, 0.16]} />
+              <meshStandardMaterial color="#0f172a" roughness={0.2} metalness={0.7} />
+            </mesh>
+            <mesh position={[-0.018, 0, 0]}>
+              <boxGeometry args={[0.01, 0.18, 0.12]} />
+              <meshStandardMaterial color="#10b981" emissive="#10b981" emissiveIntensity={0.6} />
+            </mesh>
+          </group>
+
+          {/* 4. Low Entry Shoe Bench on South Side */}
+          <mesh position={[0, 0.22, depth * 0.25]} castShadow receiveShadow>
+            <boxGeometry args={[width * 0.65, 0.38, 0.35]} />
+            <meshStandardMaterial color={lightWood} roughness={0.5} />
+          </mesh>
         </group>
       );
 
@@ -826,52 +820,120 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth }) =>
     case 'office':
       return (
         <group position={[0, 0, 0]}>
-          {/* Upper Lounge Area with Two Sage Green Armchairs on Olive Carpet */}
-          <group position={[0, 0, 0]}>
-            {/* Two Modern Armchairs Facing North */}
-            {[-0.55, 0.55].map((ax, i) => (
-              <group key={i} position={[ax, 0, 0.15]}>
-                <mesh position={[0, 0.22, 0]} castShadow receiveShadow>
-                  <boxGeometry args={[0.65, 0.32, 0.65]} />
-                  <meshStandardMaterial color={oliveFabric} roughness={0.8} />
-                </mesh>
-                <mesh position={[0, 0.48, 0.28]} castShadow>
-                  <boxGeometry args={[0.65, 0.4, 0.14]} />
-                  <meshStandardMaterial color={oliveFabric} roughness={0.8} />
-                </mesh>
-              </group>
-            ))}
+          {/* ========================================================
+              1. NORTH ZONE: Media Lounge (Armchairs, Rug, TV Console)
+             ======================================================== */}
+          {/* Olive Green Carpet */}
+          <mesh position={[0, 0.045, -depth * 0.2]} receiveShadow>
+            <boxGeometry args={[width * 0.75, 0.01, depth * 0.42]} />
+            <meshStandardMaterial color="#4d5d43" roughness={0.9} />
+          </mesh>
 
-            {/* North Wall: Media & TV Wall Console */}
-            <mesh position={[0, 0.2, -depth * 0.38]} castShadow receiveShadow>
-              <boxGeometry args={[width * 0.6, 0.32, 0.35]} />
-              <meshStandardMaterial color={darkWood} roughness={0.6} />
+          {/* Two Modern Sage Armchairs Facing North */}
+          {[-0.6, 0.6].map((ax, i) => (
+            <group key={i} position={[ax, 0, -depth * 0.12]}>
+              <mesh position={[0, 0.22, 0]} castShadow receiveShadow>
+                <boxGeometry args={[0.65, 0.32, 0.65]} />
+                <meshStandardMaterial color={oliveFabric} roughness={0.8} />
+              </mesh>
+              <mesh position={[0, 0.48, 0.28]} castShadow>
+                <boxGeometry args={[0.65, 0.4, 0.14]} />
+                <meshStandardMaterial color={oliveFabric} roughness={0.8} />
+              </mesh>
+            </group>
+          ))}
+
+          {/* North Wall: Low Media TV Console & Wall-Mounted Screen */}
+          <mesh position={[0, 0.2, -depth * 0.44]} castShadow receiveShadow>
+            <boxGeometry args={[width * 0.55, 0.32, 0.32]} />
+            <meshStandardMaterial color={darkWood} roughness={0.6} />
+          </mesh>
+          <mesh position={[0, 0.7, -depth * 0.47]} castShadow>
+            <boxGeometry args={[width * 0.48, 0.48, 0.03]} />
+            <meshStandardMaterial color="#0f172a" roughness={0.2} metalness={0.7} />
+          </mesh>
+
+          {/* Floor Standing Brass Reading Lamp */}
+          <group position={[width * 0.36, 0, -depth * 0.28]}>
+            <mesh position={[0, 0.6, 0]} castShadow>
+              <cylinderGeometry args={[0.015, 0.015, 1.2, 8]} />
+              <meshStandardMaterial color={metalChrome} metalness={0.9} roughness={0.1} />
             </mesh>
-            <mesh position={[0, 0.65, -depth * 0.4]} castShadow>
-              <boxGeometry args={[width * 0.5, 0.48, 0.04]} />
-              <meshStandardMaterial color="#0f172a" roughness={0.2} metalness={0.7} />
+            <mesh position={[0, 1.22, 0]} castShadow>
+              <cylinderGeometry args={[0.1, 0.18, 0.18, 16]} />
+              <meshStandardMaterial color="#fef08a" emissive="#fde047" emissiveIntensity={0.3} />
+            </mesh>
+          </group>
+
+          {/* ========================================================
+              2. SOUTH-WEST ZONE: Stairwell Opening & Glass Balustrades
+             ======================================================== */}
+          <group position={[-width * 0.26, 0, depth * 0.26]}>
+            {/* Stairwell Floor Opening Well */}
+            <mesh position={[0, 0.045, 0]} receiveShadow>
+              <boxGeometry args={[1.3, 0.015, 1.8]} />
+              <meshStandardMaterial color="#1e293b" roughness={0.9} />
+            </mesh>
+
+            {/* Top Landing Wood Step */}
+            <mesh position={[0, 0.07, 0.75]} castShadow receiveShadow>
+              <boxGeometry args={[1.25, 0.06, 0.25]} />
+              <meshStandardMaterial color={lightWood} roughness={0.5} />
+            </mesh>
+
+            {/* North Glass Safety Balustrade */}
+            <group position={[0, 0.45, -0.92]}>
+              <mesh>
+                <boxGeometry args={[1.26, 0.85, 0.02]} />
+                <meshStandardMaterial color="#94a3b8" transparent opacity={0.35} roughness={0.1} />
+              </mesh>
+              <mesh position={[0, 0.44, 0]}>
+                <boxGeometry args={[1.3, 0.03, 0.04]} />
+                <meshStandardMaterial color="#ffffff" metalness={0.6} roughness={0.3} />
+              </mesh>
+            </group>
+
+            {/* East Glass Safety Balustrade */}
+            <group position={[0.64, 0.45, 0]}>
+              <mesh>
+                <boxGeometry args={[0.02, 0.85, 1.82]} />
+                <meshStandardMaterial color="#94a3b8" transparent opacity={0.35} roughness={0.1} />
+              </mesh>
+              <mesh position={[0, 0.44, 0]}>
+                <boxGeometry args={[0.04, 0.03, 1.86]} />
+                <meshStandardMaterial color="#ffffff" metalness={0.6} roughness={0.3} />
+              </mesh>
+            </group>
+          </group>
+
+          {/* ========================================================
+              3. SOUTH-EAST ZONE: Gallery Landing Accent & Armchair
+             ======================================================== */}
+          <group position={[width * 0.26, 0, depth * 0.26]}>
+            {/* Gallery Leather Chair */}
+            <mesh position={[0, 0.2, 0]} castShadow receiveShadow>
+              <boxGeometry args={[0.65, 0.3, 0.65]} />
+              <meshStandardMaterial color={leatherCaramel} roughness={0.7} />
+            </mesh>
+            <mesh position={[0, 0.45, 0.28]} castShadow>
+              <boxGeometry args={[0.65, 0.38, 0.12]} />
+              <meshStandardMaterial color={leatherCaramel} roughness={0.7} />
+            </mesh>
+            {/* Small Side Table */}
+            <mesh position={[-0.45, 0.18, 0]} castShadow receiveShadow>
+              <cylinderGeometry args={[0.18, 0.18, 0.36, 16]} />
+              <meshStandardMaterial color={lightWood} roughness={0.5} />
+            </mesh>
+            {/* East Wall Art Frame */}
+            <mesh position={[width * 0.22, 0.9, 0]} castShadow>
+              <boxGeometry args={[0.02, 0.65, 0.85]} />
+              <meshStandardMaterial color="#0f172a" roughness={0.4} />
             </mesh>
           </group>
         </group>
       );
 
     case 'balcony':
-      if (roomId === 'garage_roof') {
-        return (
-          <group position={[0, 0, 0]}>
-            {/* Rooftop Solar PV Panels on Garage Roof */}
-            {[-0.8, 0.8].map((px, i) =>
-              [-1.0, 0, 1.0].map((pz, j) => (
-                <mesh key={`${i}-${j}`} position={[px, 0.08, pz]} rotation={[-0.1, 0, 0]} castShadow>
-                  <boxGeometry args={[1.1, 0.04, 0.75]} />
-                  <meshStandardMaterial color="#0f172a" metalness={0.85} roughness={0.15} />
-                </mesh>
-              ))
-            )}
-          </group>
-        );
-      }
-
       return (
         <group position={[0, 0, 0]}>
           {/* Sky Terrace with Dual Facing Outdoor Sectional Sofas */}
