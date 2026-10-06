@@ -2,7 +2,10 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
+	"log"
+	"os"
 	"telemetry/engine"
 	"telemetry/utils"
 	"time"
@@ -45,13 +48,10 @@ func main() {
 		eng.Stop()
 	}()
 
+	enc := json.NewEncoder(os.Stdout)
 	for r := range eng.Readings() {
-		ts := r.Timestamp.Format("15:04:05")
-		switch v := r.Value.(type) {
-		case float64:
-			fmt.Printf("[%s] sensor %d: %.1f°C, %.3fkW\n", ts, r.DeviceID, v, r.PowerKW)
-		case bool:
-			fmt.Printf("[%s] event %d: %v, %.3fkW\n", ts, r.DeviceID, v, r.PowerKW)
+		if err := enc.Encode(r); err != nil {
+			log.Println("encode error:", err)
 		}
 	}
 	fmt.Println("engine stopped")

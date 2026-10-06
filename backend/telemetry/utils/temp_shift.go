@@ -52,7 +52,7 @@ func RunTemperature(ctx context.Context, d *structs.Device, step float64, interv
 			d.Value = next
 			d.MU.Unlock()
 
-			reading := structs.Reading{DeviceID: d.ID, Value: next, PowerKW: d.PowerKW, Timestamp: time.Now()}
+			reading := structs.Reading{DeviceID: d.ID, Kind: structs.KindTemperature, Value: next, PowerKW: d.PowerKW, Timestamp: time.Now()}
 			select {
 			case out <- reading:
 			case <-ctx.Done():
