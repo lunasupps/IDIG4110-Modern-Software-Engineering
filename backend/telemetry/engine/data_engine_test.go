@@ -83,3 +83,34 @@ func TestRandomizeTargetsProducesReadings(t *testing.T) {
 		}
 	}
 }
+
+func TestStartEventsOutputBools(t *testing.T) {
+	devices := []*structs.Device{
+		{ID: 10, Value: false},
+		{ID: 11, Value: false},
+	}
+	e := New()
+	e.StartEvents(devices, EventConfig{MinWait: time.Millisecond, MaxWait: 5 * time.Millisecond})
+	defer e.Stop()
+
+	seen := map[int]bool{}
+	timeout := time.After(2 * time.Second)
+	for len(seen) < 2 {
+		select {
+		case r := <-e.Readings():
+			if _, ok := r.Value.(bool); !ok {
+				t.Fatalf("Expected bool, got %T", r.Value)
+			}
+			seen[r.DeviceID] = true
+		case <-timeout:
+			t.Fatalf("Only devices %v produced events", seen)
+		}
+	}
+}
+
+func TestStopSafeToCallTwice(t *testing.T) {
+	e := New()
+	e.Start(newSensors(), 0.5, 5*time.Millisecond)
+	e.Stop()
+	e.Stop()
+}
