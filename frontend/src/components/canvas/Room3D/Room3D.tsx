@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import type { FC } from 'react';
+import type { FC, RefObject } from 'react';
+import { DoubleSide } from 'three';
 import { Html } from '@react-three/drei';
 import type { Room3DConfig } from '../../../types/room3d';
 import { RoomProps } from '../RoomProps/RoomProps';
@@ -11,6 +12,7 @@ interface Room3DProps {
   onSelect: (roomId: string) => void;
   elevationOffset?: number;
   showBadge?: boolean;
+  portal?: RefObject<HTMLElement>;
 }
 
 export const Room3D: FC<Room3DProps> = ({
@@ -19,6 +21,7 @@ export const Room3D: FC<Room3DProps> = ({
   onSelect,
   elevationOffset = 0,
   showBadge = true,
+  portal,
 }) => {
   const [hovered, setHovered] = useState(false);
   const [width, , depth] = room.dimensions;
@@ -42,9 +45,35 @@ export const Room3D: FC<Room3DProps> = ({
     : room.color || '#e8dfd8';
 
   const isBalcony = room.type === 'balcony';
+  const badgeElevation = isBalcony ? 1.25 : wallHeight + 0.35;
+  const hitboxHeight = wallHeight + 0.6;
 
   return (
     <group position={[x, y + elevationOffset, z]}>
+      {/* 0. Invisible Room Hitbox Volume for Continuous, Flicker-Free Pointer Tracking */}
+      <mesh
+        position={[0, hitboxHeight / 2, 0]}
+        onClick={(e) => {
+          e.stopPropagation();
+          onSelect(room.id);
+        }}
+        onPointerEnter={(e) => {
+          e.stopPropagation();
+          setHovered(true);
+        }}
+        onPointerLeave={() => {
+          setHovered(false);
+        }}
+      >
+        <boxGeometry args={[width, hitboxHeight, depth]} />
+        <meshBasicMaterial
+          transparent
+          opacity={0}
+          depthWrite={false}
+          side={DoubleSide}
+        />
+      </mesh>
+
       {/* 1. Interactive Floor Plate */}
       <mesh
         position={[0, 0.04, 0]}
@@ -52,11 +81,6 @@ export const Room3D: FC<Room3DProps> = ({
           e.stopPropagation();
           onSelect(room.id);
         }}
-        onPointerOver={(e) => {
-          e.stopPropagation();
-          setHovered(true);
-        }}
-        onPointerOut={() => setHovered(false)}
         castShadow
         receiveShadow
       >
@@ -201,10 +225,12 @@ export const Room3D: FC<Room3DProps> = ({
       {/* 4. In-Scene 3D Floating HTML Badge */}
       {showBadge && (
         <Html
-          position={[0, wallHeight * 0.65, 0]}
+          portal={portal}
+          position={[0, badgeElevation, 0]}
           center
           distanceFactor={14}
-          zIndexRange={[100, 0]}
+          wrapperClass="room-3d-html-wrapper"
+          style={{ pointerEvents: 'none' }}
         >
           <div
             className={`room-3d-badge ${

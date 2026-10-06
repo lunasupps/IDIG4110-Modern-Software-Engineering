@@ -1,4 +1,4 @@
-import { Suspense, forwardRef } from 'react';
+import { Suspense, forwardRef, useRef } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OrbitControls, ContactShadows } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
@@ -16,6 +16,8 @@ interface SmartHomeCanvasProps {
 
 export const SmartHomeCanvas = forwardRef<OrbitControlsImpl, SmartHomeCanvasProps>(
   ({ activeFloor, selectedRoomId, roomsData, onSelectRoom }, ref) => {
+    const containerRef = useRef<HTMLDivElement>(null);
+
     // Filter rooms for current floor or all floors
     const visibleRooms = roomsData.filter((r) => {
       if (activeFloor === 'all') return true;
@@ -32,7 +34,7 @@ export const SmartHomeCanvas = forwardRef<OrbitControlsImpl, SmartHomeCanvasProp
     };
 
     return (
-      <div className="smart-home-canvas-wrapper">
+      <div ref={containerRef} className="smart-home-canvas-wrapper">
         <Canvas
           camera={{ position: [14, 15, 17], fov: 38 }}
           shadows
@@ -58,6 +60,7 @@ export const SmartHomeCanvas = forwardRef<OrbitControlsImpl, SmartHomeCanvasProp
                   isSelected={room.id === selectedRoomId}
                   onSelect={onSelectRoom}
                   elevationOffset={getElevationOffset(room.floor)}
+                  portal={containerRef as React.RefObject<HTMLElement>}
                 />
               ))}
 

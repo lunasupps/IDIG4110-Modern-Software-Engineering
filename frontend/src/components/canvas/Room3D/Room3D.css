@@ -1,6 +1,12 @@
-/* 3D In-Scene Room Badge Styling */
+/* 3D In-Scene Room Badge Wrapper & Content */
+.room-3d-html-wrapper,
+.room-3d-html-wrapper * {
+  pointer-events: none !important;
+  user-select: none !important;
+}
+
 .room-3d-badge {
-  pointer-events: none;
+  pointer-events: none !important;
   border-radius: 9999px;
   padding: 0.25rem 0.625rem;
   font-size: 0.6875rem;
@@ -13,7 +19,7 @@
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   white-space: nowrap;
-  user-select: none;
+  user-select: none !important;
 }
 
 .room-3d-badge.selected {

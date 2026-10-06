@@ -275,7 +275,7 @@ export const App: FC = () => {
           </div>
 
           {/* Central 3D Canvas Area */}
-          <div className="relative flex-1 w-full h-full">
+          <div className="relative flex-1 w-full h-full min-h-0">
             <SmartHomeCanvas
               ref={controlsRef}
               activeFloor={activeFloor}
