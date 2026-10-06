@@ -11,12 +11,13 @@ import (
 )
 
 // Runs one generator per device and exposes their output
-type TempEngine struct {
-	ctx     context.Context
-	cancel  context.CancelFunc
-	wg      sync.WaitGroup
-	out     chan structs.Reading
-	targets map[int]chan float64 //Device IDs
+type Engine struct {
+	ctx       context.Context
+	cancel    context.CancelFunc
+	wg        sync.WaitGroup
+	out       chan structs.Reading
+	targets   map[int]chan float64 //Device IDs
+	closeOnce sync.Once
 }
 
 // Config struct for randomization of temperature targets
@@ -26,9 +27,9 @@ type RandomConfig struct {
 }
 
 // Creates an engine
-func New() *TempEngine {
+func New() *Engine {
 	ctx, cancel := context.WithCancel(context.Background())
-	return &TempEngine{
+	return &Engine{
 		ctx:     ctx,
 		cancel:  cancel,
 		out:     make(chan structs.Reading),
@@ -37,7 +38,7 @@ func New() *TempEngine {
 }
 
 // Launches a generator for every device
-func (e *TempEngine) Start(devices []*structs.Device, step float64, interval time.Duration) {
+func (e *Engine) Start(devices []*structs.Device, step float64, interval time.Duration) {
 	for _, d := range devices {
 		ch := make(chan float64)
 		e.targets[d.ID] = ch
@@ -48,15 +49,10 @@ func (e *TempEngine) Start(devices []*structs.Device, step float64, interval tim
 			utils.RunTemperature(e.ctx, d, step, interval, ch, e.out)
 		}()
 	}
-	//Once every generator has exited, close the output so consumers can finish.
-	go func() {
-		e.wg.Wait()
-		close(e.out)
-	}()
 }
 
 // Tells the device with the given ID to move toward temp.
-func (e *TempEngine) SetTarget(id int, temp float64) error {
+func (e *Engine) SetTarget(id int, temp float64) error {
 	ch, ok := e.targets[id]
 	if !ok {
 		return fmt.Errorf("Unknown device ID: %d", id)
@@ -70,7 +66,7 @@ func (e *TempEngine) SetTarget(id int, temp float64) error {
 }
 
 // Gives every sensor a random target at random intervals until engine stops
-func (e *TempEngine) RandomizeTargets(cfg RandomConfig) {
+func (e *Engine) RandomizeTargets(cfg RandomConfig) {
 	for id := range e.targets {
 		e.wg.Add(1)
 		go func() {
@@ -95,12 +91,13 @@ func (e *TempEngine) RandomizeTargets(cfg RandomConfig) {
 }
 
 // Returns stream of produced readings
-func (e *TempEngine) Readings() <-chan structs.Reading {
+func (e *Engine) Readings() <-chan structs.Reading {
 	return e.out
 }
 
 // Stop cancels all generators and waits for them to finish
-func (e *TempEngine) Stop() {
+func (e *Engine) Stop() {
 	e.cancel()
 	e.wg.Wait()
+	e.closeOnce.Do(func() { close(e.out) })
 }
