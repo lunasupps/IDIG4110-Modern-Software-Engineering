@@ -34,7 +34,7 @@ func RunEvent(ctx context.Context, d *structs.Device, minWait, maxWait time.Dura
 		d.Value = next
 		d.MU.Unlock()
 
-		reading := structs.Reading{DeviceID: d.ID, Value: next, Timestamp: time.Now()}
+		reading := structs.Reading{DeviceID: d.ID, Value: next, PowerKW: d.PowerKW, Timestamp: time.Now()}
 		select {
 		case out <- reading:
 		case <-ctx.Done():

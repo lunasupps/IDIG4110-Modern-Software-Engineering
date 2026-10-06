@@ -2,9 +2,24 @@
 package utils
 
 import (
+	"math"
+	"math/rand/v2"
 	"telemetry/state"
 	"telemetry/structs"
 )
+
+// Power draw ranges
+const (
+	liveMinKW  = 0.2
+	liveMaxKW  = 2.5
+	eventMinKW = 0.001
+	eventMaxKW = 0.005
+)
+
+func RandomPower(lo, hi float64) float64 {
+	p := lo + rand.Float64()*(hi-lo)
+	return math.Round(p*1000) / 1000
+}
 
 // generateID generates a unique, sequentially incremented identifier in a thread-safe manner.
 func generateID() int {
@@ -27,8 +42,9 @@ func CreateTemperatureSensors(count int, minTemp, maxTemp float64) []*structs.De
 	sensors := make([]*structs.Device, 0, count)
 	for range count {
 		sensors = append(sensors, &structs.Device{
-			ID:    generateID(),
-			Value: RandomTemp(minTemp, maxTemp),
+			ID:      generateID(),
+			Value:   RandomTemp(minTemp, maxTemp),
+			PowerKW: RandomPower(liveMinKW, liveMaxKW),
 		})
 	}
 	state.LiveDevices.Devices = append(state.LiveDevices.Devices, sensors...)
@@ -40,8 +56,9 @@ func CreateEventSensors(count int) []*structs.Device {
 	sensors := make([]*structs.Device, 0, count)
 	for range count {
 		sensors = append(sensors, &structs.Device{
-			ID:    generateID(),
-			Value: false,
+			ID:      generateID(),
+			Value:   false,
+			PowerKW: RandomPower(eventMinKW, eventMaxKW),
 		})
 	}
 	state.EventDevices.Devices = append(state.EventDevices.Devices, sensors...)

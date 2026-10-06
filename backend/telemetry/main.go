@@ -49,9 +49,9 @@ func main() {
 		ts := r.Timestamp.Format("15:04:05")
 		switch v := r.Value.(type) {
 		case float64:
-			fmt.Printf("[%s] sensor %d: %.1f°C\n", ts, r.DeviceID, v)
+			fmt.Printf("[%s] sensor %d: %.1f°C, %.3fkW\n", ts, r.DeviceID, v, r.PowerKW)
 		case bool:
-			fmt.Printf("[%s] event %d: %v\n", ts, r.DeviceID, v)
+			fmt.Printf("[%s] event %d: %v, %.3fkW\n", ts, r.DeviceID, v, r.PowerKW)
 		}
 	}
 	fmt.Println("engine stopped")

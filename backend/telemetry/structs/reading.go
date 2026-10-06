@@ -6,5 +6,6 @@ import "time"
 type Reading struct {
 	DeviceID  int
 	Value     any
+	PowerKW   float64
 	Timestamp time.Time
 }
