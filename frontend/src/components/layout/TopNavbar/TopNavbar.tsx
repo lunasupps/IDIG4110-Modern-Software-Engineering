@@ -22,12 +22,14 @@ export const TopNavbar: FC<TopNavbarProps> = ({
   return (
     <header className="top-navbar-container">
       {/* Left: Brand / Home Logo & Project Dropdown */}
-      <div className="flex items-center gap-3">
-        <div className="w-9 h-9 rounded-lg bg-teal-800 flex items-center justify-center shadow-sm">
-          <Home className="w-5 h-5 text-white stroke-[2.2]" />
+      <div className="flex items-center">
+        <div className="w-[4.5rem] flex items-center justify-center flex-shrink-0">
+          <div className="w-9 h-9 rounded-lg bg-teal-800 flex items-center justify-center shadow-sm">
+            <Home className="w-5 h-5 text-white stroke-[2.2]" />
+          </div>
         </div>
 
-        <div className="relative">
+        <div className="relative pl-1">
           <button
             type="button"
             onClick={() => setMenuOpen(!menuOpen)}
