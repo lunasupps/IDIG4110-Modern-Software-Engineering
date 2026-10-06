@@ -1,10 +1,25 @@
+export interface DeviceItem {
+  id: string;
+  name: string;
+  type: 'lights' | 'climate' | 'blinds' | 'motion' | 'smoke' | 'power' | 'lock';
+  stateDescription: string;
+  isOn?: boolean;
+  statusText?: string;
+  value?: string | number;
+  isInteractive?: boolean;
+}
+
 export interface RoomTelemetry {
   temperature: number; // in °C
+  tempStatus?: string; // e.g. "Comfortable"
   humidity: number; // in %
-  powerUsage: number; // in W
+  humidityStatus?: string; // e.g. "Optimal range"
+  currentDrawKw: number; // in kW (e.g. 0.42)
+  powerUsage: number; // in W (e.g. 420)
   lightsActive: boolean;
   hvacActive: boolean;
   occupancy: number;
+  devices: DeviceItem[];
 }
 
 export interface Room3DConfig {
@@ -42,3 +57,5 @@ export interface FloorLevelConfig {
   elevation: number;
   description: string;
 }
+
+export type ChaosScenario = 'fire' | 'breakIn' | 'powerOutage' | 'gasLeak' | null;

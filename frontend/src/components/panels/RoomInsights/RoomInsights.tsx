@@ -1,0 +1,233 @@
+import { useState } from 'react';
+import type { FC } from 'react';
+import {
+  Thermometer,
+  Droplets,
+  Zap,
+  Lightbulb,
+  AirVent,
+  Blinds,
+  Scan,
+  ShieldAlert,
+  ArrowUpRight,
+  ChevronDown,
+  PanelRightClose,
+  Lock,
+} from 'lucide-react';
+import type { Room3DConfig, DeviceItem } from '../../../types/room3d';
+import { FLOORS } from '../../../config/houseLayout';
+import { MetricCard } from '../../common/MetricCard/MetricCard';
+import { DeviceToggle } from '../../common/DeviceToggle/DeviceToggle';
+import './RoomInsights.css';
+
+interface RoomInsightsProps {
+  room: Room3DConfig | null;
+  allRooms?: Room3DConfig[];
+  onSelectRoom?: (roomId: string) => void;
+  onToggleDevice?: (roomId: string, deviceId: string) => void;
+  onClose?: () => void;
+}
+
+export const RoomInsights: FC<RoomInsightsProps> = ({
+  room,
+  allRooms = [],
+  onSelectRoom,
+  onToggleDevice,
+  onClose,
+}) => {
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+
+  if (!room) {
+    return (
+      <aside className="room-insights-panel p-6 flex flex-col items-center justify-center text-center text-slate-500">
+        <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-3">
+          <Scan className="w-6 h-6 stroke-[1.5]" />
+        </div>
+        <div className="font-semibold text-slate-700 text-sm mb-1">No Room Selected</div>
+        <p className="text-xs text-slate-500 max-w-[200px]">
+          Click on any room in the 3D model to inspect real-time telemetry and control devices.
+        </p>
+      </aside>
+    );
+  }
+
+  const floorObj = FLOORS.find((f) => f.id === room.floor);
+  const floorName = floorObj ? floorObj.name.split(' (')[0] : `Floor ${room.floor}`;
+  const deviceCount = room.telemetry.devices?.length || 5;
+  const onlineCount = room.telemetry.devices?.filter((d) => d.isOn !== false).length || deviceCount;
+
+  const getDeviceIcon = (device: DeviceItem) => {
+    switch (device.type) {
+      case 'lights':
+        return <Lightbulb className="w-4 h-4 stroke-[2]" />;
+      case 'climate':
+        return <AirVent className="w-4 h-4 stroke-[2]" />;
+      case 'blinds':
+        return <Blinds className="w-4 h-4 stroke-[2]" />;
+      case 'motion':
+        return <Scan className="w-4 h-4 stroke-[2]" />;
+      case 'smoke':
+        return <ShieldAlert className="w-4 h-4 stroke-[2]" />;
+      case 'lock':
+        return <Lock className="w-4 h-4 stroke-[2]" />;
+      case 'power':
+      default:
+        return <Zap className="w-4 h-4 stroke-[2]" />;
+    }
+  };
+
+  return (
+    <aside className="room-insights-panel p-5">
+      {/* Top Header Label & Collapse Button */}
+      <div className="flex items-center justify-between mb-3 text-slate-400">
+        <span className="text-[11px] font-bold tracking-wider uppercase">
+          Room Insights
+        </span>
+        <button
+          type="button"
+          onClick={onClose}
+          className="p-1 hover:bg-slate-100 rounded-md text-slate-400 hover:text-slate-700 transition"
+          title="Collapse panel"
+        >
+          <PanelRightClose className="w-4 h-4 stroke-[2]" />
+        </button>
+      </div>
+
+      {/* Room Title Dropdown & Subtitle */}
+      <div className="relative mb-5">
+        <button
+          type="button"
+          onClick={() => setDropdownOpen(!dropdownOpen)}
+          className="flex items-center gap-2 text-xl font-bold text-slate-900 hover:text-slate-700 transition"
+        >
+          <span>{room.name}</span>
+          <ChevronDown
+            className={`w-4 h-4 text-slate-400 transition-transform ${
+              dropdownOpen ? 'rotate-180' : ''
+            }`}
+          />
+        </button>
+
+        <div className="text-xs text-slate-500 font-medium mt-0.5">
+          {floorName} · {deviceCount} devices
+        </div>
+
+        {/* Room Switcher Dropdown */}
+        {dropdownOpen && (
+          <div className="absolute left-0 top-full mt-2 w-full bg-white border border-slate-200 rounded-xl shadow-xl py-1.5 z-50 max-h-60 overflow-y-auto">
+            <div className="px-3 py-1 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
+              Jump to room
+            </div>
+            {allRooms.map((r) => (
+              <button
+                key={r.id}
+                type="button"
+                onClick={() => {
+                  onSelectRoom?.(r.id);
+                  setDropdownOpen(false);
+                }}
+                className={`w-full text-left px-3 py-2 text-xs flex items-center justify-between transition ${
+                  r.id === room.id
+                    ? 'bg-emerald-50 text-emerald-800 font-semibold'
+                    : 'text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                <span>{r.name}</span>
+                <span className="text-[10px] text-slate-400">Floor {r.floor}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Telemetry Metric Cards */}
+      <div className="grid grid-cols-2 gap-3 mb-4">
+        <MetricCard
+          icon={<Thermometer className="w-4 h-4 text-slate-600" />}
+          label="Temperature"
+          value={`${room.telemetry.temperature.toFixed(1)}°C`}
+          statusText={room.telemetry.tempStatus || 'Comfortable'}
+          statusVariant="success"
+        />
+
+        <MetricCard
+          icon={<Droplets className="w-4 h-4 text-slate-600" />}
+          label="Humidity"
+          value={`${room.telemetry.humidity}%`}
+          statusText={room.telemetry.humidityStatus || 'Optimal range'}
+          statusVariant="success"
+        />
+      </div>
+
+      {/* Current Draw Row */}
+      <div className="flex items-center justify-between px-1 py-2 mb-4 text-xs">
+        <div className="flex items-center gap-2 text-slate-700 font-medium">
+          <Zap className="w-4 h-4 text-slate-700 stroke-[2.2]" />
+          <span>Current draw</span>
+        </div>
+        <div className="text-sm font-bold text-slate-900">
+          {room.telemetry.currentDrawKw.toFixed(2)} kW
+        </div>
+      </div>
+
+      {/* Devices Section */}
+      <div className="flex flex-col flex-1">
+        <div className="flex items-center justify-between mb-2">
+          <span className="font-bold text-slate-900 text-sm">Devices</span>
+          <span className="text-xs font-semibold text-emerald-700 flex items-center gap-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+            {onlineCount} online
+          </span>
+        </div>
+
+        {/* Device Items List */}
+        <div className="flex flex-col gap-1 mb-5">
+          {room.telemetry.devices?.map((device) => {
+            return (
+              <div key={device.id} className="device-item-card">
+                <div className="flex items-center gap-3">
+                  <div className="device-icon-wrapper">
+                    {getDeviceIcon(device)}
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold text-slate-900">
+                      {device.name}
+                    </div>
+                    <div className="text-[11px] text-slate-500">
+                      {device.stateDescription}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right Action: Switch or Text status */}
+                {device.isInteractive ? (
+                  <DeviceToggle
+                    checked={device.isOn ?? false}
+                    onChange={() => onToggleDevice?.(room.id, device.id)}
+                    ariaLabel={`Toggle ${device.name}`}
+                  />
+                ) : (
+                  <span className="text-xs font-semibold text-emerald-700 px-2 py-0.5 rounded bg-emerald-50">
+                    {device.statusText || 'Active'}
+                  </span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Bottom CTA Button */}
+        <button
+          type="button"
+          onClick={() => {
+            alert(`Opening detailed telemetry logs and historical analytics for ${room.name}...`);
+          }}
+          className="w-full mt-auto py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 transition"
+        >
+          <span>View room details</span>
+          <ArrowUpRight className="w-4 h-4 stroke-[2]" />
+        </button>
+      </div>
+    </aside>
+  );
+};
