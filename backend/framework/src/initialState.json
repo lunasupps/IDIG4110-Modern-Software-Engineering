@@ -1,0 +1,19 @@
+{
+  "living_room_temp": {
+    "id": "living_room_temp",
+    "name": "Living Room Temperature",
+    "type": "sensor",
+    "room": "Living Room",
+    "value": 21.5,
+    "unit": "°C",
+    "lastUpdated": 1700000000000
+  },
+  "living_room_light": {
+    "id": "living_room_light",
+    "name": "Main Light",
+    "type": "light",
+    "room": "Living Room",
+    "value": false,
+    "lastUpdated": 1700000000000
+  }
+}
