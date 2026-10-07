@@ -6,16 +6,16 @@ This repository contains the Node.js + TypeScript backend framework for the Smar
 
 ## 📋 Table of Contents
 
-1. [Architecture Overview](#-architecture-overview)
-2. [Prerequisites](#-prerequisites)
-3. [Local Setup & Installation](#-local-setup--installation)
-4. [Project Structure](#-project-structure)
-5. [Data Models & Types](#-data-models--types)
-6. [Testing Tools](#-testing-tools)
-7. [REST API Endpoints](#-rest-api-endpoints)
-8. [WebSocket Event API](#-websocket-event-api)
-9. [MQTT Topics](#-mqtt-topics)
-10. [Data Persistence Behavior](#-data-persistence-behavior)
+1. [Architecture Overview](#architecture-overview)
+2. [Prerequisites](#prerequisites)
+3. [Local Setup & Installation](#local-setup--installation)
+4. [Project Structure](#project-structure)
+5. [Data Models & Types](#data-models--types)
+6. [Testing Tools](#testing-tools)
+7. [REST API Endpoints](#rest-api-endpoints)
+8. [WebSocket Event API](#websocket-event-api)
+9. [MQTT Topics](#mqtt-topics)
+10. [Data Persistence Behavior](#data-persistence-behavior)
 
 ---
 
