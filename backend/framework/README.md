@@ -7,10 +7,10 @@ This repository contains the Node.js + TypeScript backend framework for the Smar
 ## 📋 Table of Contents
 
 1. [Architecture Overview](#architecture-overview)
-2. [Prerequisites](#prerequisites)
+2. [Prerequisites](#prerequisites-install)
 3. [Local Setup & Installation](#local-setup--installation)
 4. [Project Structure](#project-structure)
-5. [Data Models & Types](#data-models--types)
+5. [Data Models & Types](#data-models)
 6. [Testing Tools](#testing-tools)
 7. [REST API Endpoints](#rest-api-endpoints)
 8. [WebSocket Event API](#websocket-event-api)
@@ -41,7 +41,7 @@ This repository contains the Node.js + TypeScript backend framework for the Smar
         └──────────────────────────────────────────────────┘
 ```
 
-## 🛠️ Prerequisites
+## <a name="prerequisites-install"></a>🛠️ Prerequisites
 Before running the backend locally, ensure you have installed:
 
 - Node.js: v18.0.0 or higher
@@ -108,7 +108,7 @@ ProjectA/
         └── .gitignore            # Ignores node_modules and runtime currentState.json
 ```
 
-## 📐 Data Models & Types (`src/types.ts`)
+## <a name="data-models"></a>📐 Data Models & Types (`src/types.ts`)
 
  All messages and device states across WebSockets, REST, and MQTT adhere to this TypeScript contract:
 
@@ -152,7 +152,7 @@ export interface WSMessage {
 npm install -g wscat
 wscat -c ws://localhost:8080
 ```
-## 🌐 REST API Endpoints (`http://localhost:8080`)
+## <a name="rest-api-endpoints"></a>🌐 REST API Endpoints (`http://localhost:8080`)
 
 ### Overview Table
 
@@ -193,7 +193,7 @@ curl -X POST http://localhost:8080/api/devices -H "Content-Type: application/jso
 curl -X POST http://localhost:8080/api/devices/living_room_light/command -H "Content-Type: application/json" -d "{\"value\":true}"
 ```
 
-## 🔌 WebSocket Event API (`ws://localhost:8080`)
+## <a name="websocket-event-api"></a>🔌 WebSocket Event API (`ws://localhost:8080`)
 
 WebSockets maintain a single persistent connection. Internal message routing is handled using the JSON `type` field.
 
@@ -286,7 +286,7 @@ WebSockets maintain a single persistent connection. Internal message routing is 
 }
 ```
 
-## 📡 MQTT Topics (`mqtt://localhost:1883`)
+## <a name="mqtt-topics"></a>📡 MQTT Topics (`mqtt://localhost:1883`)
 
 ### MQTT messaging uses topic routing rather than internal `type` wrappers.
 
