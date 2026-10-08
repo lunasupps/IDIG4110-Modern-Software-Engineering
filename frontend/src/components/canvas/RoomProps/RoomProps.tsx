@@ -870,11 +870,11 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
           </mesh>
         </group>
 
-        {/* 2. Large Light Area Rug & Low Marble Coffee Table */}
+        {/* 2. Large Contrasting Area Rug & Low Marble Coffee Table */}
         <group position={[0, 0, -depth * 0.02]}>
           <mesh position={[0, 0.085, 0]} receiveShadow>
             <boxGeometry args={[width * 0.78, 0.01, depth * 0.48]} />
-            <meshStandardMaterial color="#ebe6de" roughness={0.95} />
+            <meshStandardMaterial color="#334155" roughness={0.95} />
           </mesh>
           <mesh position={[0, 0.16, 0]} castShadow receiveShadow>
             <boxGeometry args={[1.2, 0.22, 0.65]} />
@@ -1021,12 +1021,12 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
 
     return (
       <group position={[0, 0, 0]}>
-        {/* 1. North Half: 6-Seater Scandinavian Dining Table on Light Rug */}
+        {/* 1. North Half: 6-Seater Scandinavian Dining Table on Contrasting Area Rug */}
         <group position={[0, 0, -depth * 0.2]}>
           {/* Dining Rug */}
           <mesh position={[0, 0.085, 0]} receiveShadow>
             <boxGeometry args={[width * 0.82, 0.01, 1.8]} />
-            <meshStandardMaterial color="#f1f5f9" roughness={0.9} />
+            <meshStandardMaterial color="#1e293b" roughness={0.9} />
           </mesh>
           {/* Table Surface & Legs */}
           <mesh position={[0, 0.42, 0]} castShadow receiveShadow>
