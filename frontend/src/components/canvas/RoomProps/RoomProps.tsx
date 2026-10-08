@@ -29,7 +29,11 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
   // ROOM 1: BASEMENT SPA & BATH (Floor -1)
   // Device: spa_lights (Mood LED downlights)
   // ========================================================
-  if (roomId === 'basement_spa') {
+  if (roomId === 'basement_spa' || roomId?.includes('spa')) {
+    const isSpaLightOn =
+      telemetry?.devices?.find((d) => d.id === 'spa_lights' || (d.room?.includes('spa') && d.type === 'lights'))
+        ?.isOn ?? isLightActive;
+
     return (
       <group position={[0, 0, 0]}>
         {/* 1. Corner Jacuzzi Hot Tub in North-East corner */}
@@ -53,7 +57,7 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
               opacity={0.8}
               roughness={0.1}
               emissive="#0284c7"
-              emissiveIntensity={isLightActive ? 0.35 : 0.05}
+              emissiveIntensity={isSpaLightOn ? 0.35 : 0.05}
             />
           </mesh>
           {/* Chrome Mixer & Hydrotherapy Faucet */}
@@ -108,7 +112,7 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
             <meshStandardMaterial
               color="#e0f2fe"
               emissive="#38bdf8"
-              emissiveIntensity={isLightActive ? 0.6 : 0.05}
+              emissiveIntensity={isSpaLightOn ? 0.6 : 0.05}
               roughness={0.05}
               metalness={0.8}
             />
@@ -143,9 +147,9 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
               <mesh position={[0, -0.01, 0]}>
                 <cylinderGeometry args={[0.07, 0.07, 0.01, 16]} />
                 <meshStandardMaterial
-                  color={isLightActive ? '#e0f2fe' : '#64748b'}
-                  emissive={isLightActive ? '#38bdf8' : '#000000'}
-                  emissiveIntensity={isLightActive ? 2.0 : 0}
+                  color={isSpaLightOn ? '#e0f2fe' : '#64748b'}
+                  emissive={isSpaLightOn ? '#38bdf8' : '#000000'}
+                  emissiveIntensity={isSpaLightOn ? 2.0 : 0}
                 />
               </mesh>
             </group>
@@ -156,7 +160,7 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
         <pointLight
           position={[0, 1.3, 0]}
           color="#38bdf8"
-          intensity={isLightActive ? 5.5 : 0}
+          intensity={isSpaLightOn ? 5.5 : 0}
           distance={5.5}
           decay={2}
         />
@@ -168,7 +172,15 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
   // ROOM 2: BASEMENT GUEST SUITE / STUDIO (Floor -1)
   // Device: guest_lights (Recessed Spotlights, Studio Lighting)
   // ========================================================
-  if (roomId === 'basement_bedroom' || roomId === 'basement_guest') {
+  if (roomId === 'basement_bedroom' || roomId === 'basement_guest' || roomId?.includes('guest')) {
+    const isGuestLightOn =
+      telemetry?.devices?.find(
+        (d) =>
+          d.id === 'guest_lights' ||
+          (d.room?.includes('guest') && d.type === 'lights') ||
+          (d.room === 'basement_bedroom' && d.type === 'lights')
+      )?.isOn ?? isLightActive;
+
     return (
       <group position={[0, 0, 0]}>
         {/* 1. Modern Double Bed on South Wall */}
@@ -210,15 +222,15 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
           <mesh position={[-1.2, 0.42, 0.7]} castShadow>
             <cylinderGeometry args={[0.08, 0.12, 0.16, 12]} />
             <meshStandardMaterial
-              color={isLightActive ? '#fef08a' : '#cbd5e1'}
-              emissive={isLightActive ? '#fde047' : '#000000'}
-              emissiveIntensity={isLightActive ? 1.5 : 0}
+              color={isGuestLightOn ? '#fef08a' : '#cbd5e1'}
+              emissive={isGuestLightOn ? '#fde047' : '#000000'}
+              emissiveIntensity={isGuestLightOn ? 1.5 : 0}
             />
           </mesh>
           <pointLight
             position={[-1.2, 0.5, 0.7]}
             color="#fef08a"
-            intensity={isLightActive ? 2.5 : 0}
+            intensity={isGuestLightOn ? 2.5 : 0}
             distance={2.5}
             decay={2}
           />
@@ -230,15 +242,15 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
           <mesh position={[1.2, 0.42, 0.7]} castShadow>
             <cylinderGeometry args={[0.08, 0.12, 0.16, 12]} />
             <meshStandardMaterial
-              color={isLightActive ? '#fef08a' : '#cbd5e1'}
-              emissive={isLightActive ? '#fde047' : '#000000'}
-              emissiveIntensity={isLightActive ? 1.5 : 0}
+              color={isGuestLightOn ? '#fef08a' : '#cbd5e1'}
+              emissive={isGuestLightOn ? '#fde047' : '#000000'}
+              emissiveIntensity={isGuestLightOn ? 1.5 : 0}
             />
           </mesh>
           <pointLight
             position={[1.2, 0.5, 0.7]}
             color="#fef08a"
-            intensity={isLightActive ? 2.5 : 0}
+            intensity={isGuestLightOn ? 2.5 : 0}
             distance={2.5}
             decay={2}
           />
@@ -281,6 +293,36 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
             <boxGeometry args={[0.16, 0.01, 0.42]} />
             <meshStandardMaterial color="#1e293b" />
           </mesh>
+          {/* Workstation Task Desk Lamp */}
+          <group position={[-0.15, 0.75, -0.55]}>
+            <mesh position={[0, 0.01, 0]} castShadow>
+              <cylinderGeometry args={[0.07, 0.07, 0.02, 16]} />
+              <meshStandardMaterial color={metalBlack} metalness={0.8} />
+            </mesh>
+            <mesh position={[0, 0.15, 0]} castShadow>
+              <cylinderGeometry args={[0.01, 0.01, 0.28, 8]} />
+              <meshStandardMaterial color={warmGold} metalness={0.9} />
+            </mesh>
+            <mesh position={[0.04, 0.28, 0]} rotation={[0, 0, -Math.PI / 4]} castShadow>
+              <cylinderGeometry args={[0.03, 0.07, 0.1, 16, 1, true]} />
+              <meshStandardMaterial color={metalBlack} metalness={0.8} side={2} />
+            </mesh>
+            <mesh position={[0.05, 0.27, 0]}>
+              <sphereGeometry args={[0.025, 12, 12]} />
+              <meshStandardMaterial
+                color={isGuestLightOn ? '#ffffff' : '#94a3b8'}
+                emissive={isGuestLightOn ? '#fde047' : '#000000'}
+                emissiveIntensity={isGuestLightOn ? 2.5 : 0}
+              />
+            </mesh>
+            <pointLight
+              position={[0.05, 0.27, 0]}
+              color="#fef08a"
+              intensity={isGuestLightOn ? 3.0 : 0}
+              distance={3.0}
+              decay={2}
+            />
+          </group>
           {/* Office Chair */}
           <group position={[-0.55, 0, 0]}>
             <mesh position={[0, 0.26, 0]} castShadow receiveShadow>
@@ -321,9 +363,9 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
             <mesh position={[0, -0.01, 0]}>
               <cylinderGeometry args={[0.06, 0.06, 0.01, 16]} />
               <meshStandardMaterial
-                color={isLightActive ? '#fef08a' : '#94a3b8'}
-                emissive={isLightActive ? '#fde047' : '#000000'}
-                emissiveIntensity={isLightActive ? 2.0 : 0}
+                color={isGuestLightOn ? '#fef08a' : '#94a3b8'}
+                emissive={isGuestLightOn ? '#fde047' : '#000000'}
+                emissiveIntensity={isGuestLightOn ? 2.0 : 0}
               />
             </mesh>
           </group>
@@ -333,7 +375,7 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
         <pointLight
           position={[0, 1.3, 0]}
           color="#fef08a"
-          intensity={isLightActive ? 4.5 : 0}
+          intensity={isGuestLightOn ? 4.5 : 0}
           distance={5.0}
           decay={2}
         />
@@ -345,7 +387,15 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
   // ROOM 3: BASEMENT LOUNGE (Floor -1)
   // Device: basement_lounge_lights (Ambient Cove & Ceiling LED)
   // ========================================================
-  if (roomId === 'basement_lounge') {
+  if (roomId === 'basement_lounge' || type === 'workshop') {
+    const isBasementLoungeLightOn =
+      telemetry?.devices?.find(
+        (d) =>
+          d.id === 'basement_lounge_lights' ||
+          (d.room?.includes('lounge') && d.type === 'lights') ||
+          (d.room === 'basement_lounge' && d.type === 'lights')
+      )?.isOn ?? isLightActive;
+
     return (
       <group position={[0, 0, 0]}>
         {/* 1. Staircase in South-West Corner ascending to Floor 1 */}
@@ -379,7 +429,7 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
             <meshStandardMaterial
               color="#fde047"
               emissive="#fde047"
-              emissiveIntensity={isLightActive ? 0.7 : 0.1}
+              emissiveIntensity={isBasementLoungeLightOn ? 0.7 : 0.1}
               roughness={0.2}
             />
           </mesh>
@@ -394,15 +444,15 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
           <mesh>
             <cylinderGeometry args={[0.05, 0.05, 0.12, 12]} />
             <meshStandardMaterial
-              color={isLightActive ? '#fef08a' : '#cbd5e1'}
-              emissive={isLightActive ? '#fde047' : '#000000'}
-              emissiveIntensity={isLightActive ? 1.5 : 0}
+              color={isBasementLoungeLightOn ? '#fef08a' : '#cbd5e1'}
+              emissive={isBasementLoungeLightOn ? '#fde047' : '#000000'}
+              emissiveIntensity={isBasementLoungeLightOn ? 1.5 : 0}
             />
           </mesh>
           <pointLight
             position={[0, 0, 0.1]}
             color="#fde047"
-            intensity={isLightActive ? 2.5 : 0}
+            intensity={isBasementLoungeLightOn ? 2.5 : 0}
             distance={2.5}
             decay={2}
           />
@@ -411,15 +461,15 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
           <mesh>
             <cylinderGeometry args={[0.05, 0.05, 0.12, 12]} />
             <meshStandardMaterial
-              color={isLightActive ? '#fef08a' : '#cbd5e1'}
-              emissive={isLightActive ? '#fde047' : '#000000'}
-              emissiveIntensity={isLightActive ? 1.5 : 0}
+              color={isBasementLoungeLightOn ? '#fef08a' : '#cbd5e1'}
+              emissive={isBasementLoungeLightOn ? '#fde047' : '#000000'}
+              emissiveIntensity={isBasementLoungeLightOn ? 1.5 : 0}
             />
           </mesh>
           <pointLight
             position={[0, 0, 0.1]}
             color="#fde047"
-            intensity={isLightActive ? 2.5 : 0}
+            intensity={isBasementLoungeLightOn ? 2.5 : 0}
             distance={2.5}
             decay={2}
           />
@@ -430,9 +480,9 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
           <mesh>
             <boxGeometry args={[width * 0.55, 0.03, 0.06]} />
             <meshStandardMaterial
-              color={isLightActive ? '#fef08a' : '#475569'}
-              emissive={isLightActive ? '#fde047' : '#000000'}
-              emissiveIntensity={isLightActive ? 2.0 : 0}
+              color={isBasementLoungeLightOn ? '#fef08a' : '#475569'}
+              emissive={isBasementLoungeLightOn ? '#fde047' : '#000000'}
+              emissiveIntensity={isBasementLoungeLightOn ? 2.0 : 0}
             />
           </mesh>
         </group>
@@ -441,7 +491,7 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
         <pointLight
           position={[width * 0.15, 1.25, -depth * 0.05]}
           color="#fde047"
-          intensity={isLightActive ? 5.5 : 0}
+          intensity={isBasementLoungeLightOn ? 5.5 : 0}
           distance={5.5}
           decay={2}
         />
@@ -454,6 +504,10 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
   // Device: garage_lights (Overhead batten lights)
   // ========================================================
   if (roomId === 'garage' || type === 'garage') {
+    const isGarageLightOn =
+      telemetry?.devices?.find((d) => d.id === 'garage_lights' || (d.room === 'garage' && d.type === 'lights'))
+        ?.isOn ?? (telemetry ? telemetry.lightsActive : false);
+
     return (
       <group position={[0, 0, 0]}>
         {/* Sleek Modern Luxury Car Parked in Center */}
@@ -539,9 +593,9 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
             <mesh position={[0, -0.01, 0]}>
               <boxGeometry args={[0.14, 0.02, depth * 0.62]} />
               <meshStandardMaterial
-                color={isLightActive ? '#ffffff' : '#94a3b8'}
-                emissive={isLightActive ? '#f8fafc' : '#000000'}
-                emissiveIntensity={isLightActive ? 2.5 : 0}
+                color={isGarageLightOn ? '#ffffff' : '#94a3b8'}
+                emissive={isGarageLightOn ? '#f8fafc' : '#000000'}
+                emissiveIntensity={isGarageLightOn ? 2.5 : 0}
               />
             </mesh>
           </group>
@@ -551,14 +605,14 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
         <pointLight
           position={[0, 1.32, -depth * 0.1]}
           color="#f8fafc"
-          intensity={isLightActive ? 6.0 : 0}
+          intensity={isGarageLightOn ? 6.0 : 0}
           distance={6.0}
           decay={2}
         />
         <pointLight
           position={[0, 1.32, depth * 0.25]}
           color="#f8fafc"
-          intensity={isLightActive ? 4.5 : 0}
+          intensity={isGarageLightOn ? 4.5 : 0}
           distance={5.0}
           decay={2}
         />
@@ -571,6 +625,10 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
   // Device: entrance_lights (Foyer Lighting)
   // ========================================================
   if (roomId === 'entrance' || type === 'entrance') {
+    const isEntranceLightOn =
+      telemetry?.devices?.find((d) => d.id === 'entrance_lights' || (d.room === 'entrance' && d.type === 'lights'))
+        ?.isOn ?? isLightActive;
+
     return (
       <group position={[0, 0, 0]}>
         {/* 1. Dark Slate Entry Welcome Mat */}
@@ -590,8 +648,8 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
             <boxGeometry args={[0.02, 0.45, depth * 0.45]} />
             <meshStandardMaterial
               color="#f8fafc"
-              emissive={isLightActive ? '#fde047' : '#000000'}
-              emissiveIntensity={isLightActive ? 0.3 : 0}
+              emissive={isEntranceLightOn ? '#fde047' : '#000000'}
+              emissiveIntensity={isEntranceLightOn ? 0.3 : 0}
               roughness={0.1}
               metalness={0.8}
             />
@@ -636,9 +694,9 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
           <mesh position={[0, -0.18, 0]}>
             <sphereGeometry args={[0.09, 16, 16]} />
             <meshStandardMaterial
-              color={isLightActive ? '#ffffff' : '#cbd5e1'}
-              emissive={isLightActive ? '#fde047' : '#000000'}
-              emissiveIntensity={isLightActive ? 2.5 : 0}
+              color={isEntranceLightOn ? '#ffffff' : '#cbd5e1'}
+              emissive={isEntranceLightOn ? '#fde047' : '#000000'}
+              emissiveIntensity={isEntranceLightOn ? 2.5 : 0}
               roughness={0.1}
             />
           </mesh>
@@ -646,7 +704,7 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
           <pointLight
             position={[0, -0.18, 0]}
             color="#fef08a"
-            intensity={isLightActive ? 5.5 : 0}
+            intensity={isEntranceLightOn ? 5.5 : 0}
             distance={4.5}
             decay={2}
           />
@@ -660,6 +718,10 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
   // Device: kitchen_lights (Island & Recessed LEDs)
   // ========================================================
   if (roomId === 'kitchen' || type === 'kitchen') {
+    const isKitchenLightOn =
+      telemetry?.devices?.find((d) => d.id === 'kitchen_lights' || (d.room === 'kitchen' && d.type === 'lights'))
+        ?.isOn ?? isLightActive;
+
     return (
       <group position={[0, 0, 0]}>
         {/* 1. North Wall: Induction Range & Stainless Exhaust Hood */}
@@ -692,9 +754,9 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
           <mesh position={[0, 1.28, -0.05]}>
             <boxGeometry args={[0.75, 0.02, 0.1]} />
             <meshStandardMaterial
-              color={isLightActive ? '#ffffff' : '#94a3b8'}
-              emissive={isLightActive ? '#fef08a' : '#000000'}
-              emissiveIntensity={isLightActive ? 2.0 : 0}
+              color={isKitchenLightOn ? '#ffffff' : '#94a3b8'}
+              emissive={isKitchenLightOn ? '#fef08a' : '#000000'}
+              emissiveIntensity={isKitchenLightOn ? 2.0 : 0}
             />
           </mesh>
         </group>
@@ -751,9 +813,9 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
               <mesh position={[0, -0.11, 0]}>
                 <sphereGeometry args={[0.035, 12, 12]} />
                 <meshStandardMaterial
-                  color={isLightActive ? '#ffffff' : '#94a3b8'}
-                  emissive={isLightActive ? '#fffbeb' : '#000000'}
-                  emissiveIntensity={isLightActive ? 2.5 : 0}
+                  color={isKitchenLightOn ? '#ffffff' : '#94a3b8'}
+                  emissive={isKitchenLightOn ? '#fffbeb' : '#000000'}
+                  emissiveIntensity={isKitchenLightOn ? 2.5 : 0}
                   roughness={0.1}
                 />
               </mesh>
@@ -764,7 +826,7 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
           <pointLight
             position={[0, 1.2, 0]}
             color="#fef08a"
-            intensity={isLightActive ? 6.5 : 0}
+            intensity={isKitchenLightOn ? 6.5 : 0}
             distance={5.5}
             decay={2}
           />
@@ -778,6 +840,10 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
   // Device: living_lights (Floor lamp & lights)
   // ========================================================
   if (roomId === 'living' || type === 'living') {
+    const isLivingLightOn =
+      telemetry?.devices?.find((d) => d.id === 'living_lights' || (d.room === 'living' && d.type === 'lights'))
+        ?.isOn ?? isLightActive;
+
     return (
       <group position={[0, 0, 0]}>
         {/* 1. Large Moss Green Modern 3-Seater Sofa on South Wall */}
@@ -862,9 +928,9 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
           <mesh position={[0, 1.48, 0]} castShadow>
             <cylinderGeometry args={[0.14, 0.24, 0.28, 24, 1, true]} />
             <meshStandardMaterial
-              color={isLightActive ? '#fef08a' : '#e2e8f0'}
-              emissive={isLightActive ? '#fde047' : '#000000'}
-              emissiveIntensity={isLightActive ? 1.4 : 0}
+              color={isLivingLightOn ? '#fef08a' : '#e2e8f0'}
+              emissive={isLivingLightOn ? '#fde047' : '#000000'}
+              emissiveIntensity={isLivingLightOn ? 1.4 : 0}
               roughness={0.5}
               side={2}
             />
@@ -874,25 +940,25 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
           <mesh position={[0, 1.42, 0]}>
             <sphereGeometry args={[0.06, 16, 16]} />
             <meshStandardMaterial
-              color={isLightActive ? '#ffffff' : '#94a3b8'}
-              emissive={isLightActive ? '#fffbeb' : '#000000'}
-              emissiveIntensity={isLightActive ? 2.5 : 0}
+              color={isLivingLightOn ? '#ffffff' : '#94a3b8'}
+              emissive={isLivingLightOn ? '#fffbeb' : '#000000'}
+              emissiveIntensity={isLivingLightOn ? 2.5 : 0}
               roughness={0.1}
             />
           </mesh>
 
-          {/* Physical 3D Point Light Source */}
+          {/* Physical 3D Point Light Source for Floor Lamp */}
           <pointLight
             position={[0, 1.42, 0]}
             color="#fef08a"
-            intensity={isLightActive ? 6.5 : 0}
+            intensity={isLivingLightOn ? 5.5 : 0}
             distance={5.0}
             decay={2}
             castShadow={false}
           />
 
           {/* Soft Warm Floor Glow Disk under Lamp */}
-          {isLightActive && (
+          {isLivingLightOn && (
             <mesh position={[0, 0.005, 0]} rotation={[-Math.PI / 2, 0, 0]}>
               <circleGeometry args={[0.7, 24]} />
               <meshBasicMaterial
@@ -904,6 +970,35 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
             </mesh>
           )}
         </group>
+
+        {/* 6. Main Ceiling Recessed Downlight Fixtures (4x ceiling spots across living zone) */}
+        {[-width * 0.2, width * 0.2].map((lx, i) =>
+          [-depth * 0.2, depth * 0.2].map((lz, j) => (
+            <group key={`living-spot-${i}-${j}`} position={[lx, 1.38, lz]}>
+              <mesh>
+                <cylinderGeometry args={[0.08, 0.08, 0.02, 16]} />
+                <meshStandardMaterial color={metalChrome} metalness={0.8} roughness={0.2} />
+              </mesh>
+              <mesh position={[0, -0.01, 0]}>
+                <cylinderGeometry args={[0.06, 0.06, 0.01, 16]} />
+                <meshStandardMaterial
+                  color={isLivingLightOn ? '#ffffff' : '#cbd5e1'}
+                  emissive={isLivingLightOn ? '#fef08a' : '#000000'}
+                  emissiveIntensity={isLivingLightOn ? 2.2 : 0}
+                />
+              </mesh>
+            </group>
+          ))
+        )}
+
+        {/* Central Ceiling Ambient Point Light for Main Fixtures */}
+        <pointLight
+          position={[0, 1.32, 0]}
+          color="#fef08a"
+          intensity={isLivingLightOn ? 5.0 : 0}
+          distance={5.5}
+          decay={2}
+        />
       </group>
     );
   }
@@ -1107,6 +1202,14 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
   // Device: balcony_lights (Terrace Deck Sconces & Strip)
   // ========================================================
   if (roomId === 'balcony' || roomId === 'terrace' || type === 'balcony') {
+    const isBalconyLightOn =
+      telemetry?.devices?.find(
+        (d) =>
+          d.id === 'balcony_lights' ||
+          (d.room?.includes('balcony') && d.type === 'lights') ||
+          (d.room?.includes('terrace') && d.type === 'lights')
+      )?.isOn ?? isLightActive;
+
     return (
       <group position={[0, 0, 0]}>
         {/* Sky Terrace with Dual Facing Outdoor Sectional Sofas */}
@@ -1144,9 +1247,9 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
           <mesh position={[0, 0.32, 0]}>
             <cylinderGeometry args={[0.06, 0.06, 0.12, 12]} />
             <meshStandardMaterial
-              color={isLightActive ? '#fef08a' : '#cbd5e1'}
-              emissive={isLightActive ? '#fde047' : '#000000'}
-              emissiveIntensity={isLightActive ? 1.5 : 0}
+              color={isBalconyLightOn ? '#fef08a' : '#cbd5e1'}
+              emissive={isBalconyLightOn ? '#fde047' : '#000000'}
+              emissiveIntensity={isBalconyLightOn ? 1.5 : 0}
             />
           </mesh>
         </group>
@@ -1172,9 +1275,9 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
                 <mesh position={[0, 0.33, 0]}>
                   <cylinderGeometry args={[0.032, 0.032, 0.04, 12]} />
                   <meshStandardMaterial
-                    color={isLightActive ? '#fef08a' : '#475569'}
-                    emissive={isLightActive ? '#fde047' : '#000000'}
-                    emissiveIntensity={isLightActive ? 2.0 : 0}
+                    color={isBalconyLightOn ? '#fef08a' : '#475569'}
+                    emissive={isBalconyLightOn ? '#fde047' : '#000000'}
+                    emissiveIntensity={isBalconyLightOn ? 2.0 : 0}
                   />
                 </mesh>
               </group>
@@ -1186,9 +1289,9 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
         <mesh position={[0, 0.02, depth * 0.48]}>
           <boxGeometry args={[width * 0.9, 0.02, 0.03]} />
           <meshStandardMaterial
-            color={isLightActive ? '#38bdf8' : '#334155'}
-            emissive={isLightActive ? '#38bdf8' : '#000000'}
-            emissiveIntensity={isLightActive ? 1.5 : 0}
+            color={isBalconyLightOn ? '#38bdf8' : '#334155'}
+            emissive={isBalconyLightOn ? '#38bdf8' : '#000000'}
+            emissiveIntensity={isBalconyLightOn ? 1.5 : 0}
           />
         </mesh>
 
@@ -1196,7 +1299,7 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
         <pointLight
           position={[0, 0.85, 0]}
           color="#fde047"
-          intensity={isLightActive ? 5.0 : 0}
+          intensity={isBalconyLightOn ? 5.0 : 0}
           distance={5.5}
           decay={2}
         />
@@ -1208,7 +1311,15 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
   // ROOM 10: MASTER BATHROOM (Floor 2)
   // Device: bath_lights (Mirror LED & Downlights)
   // ========================================================
-  if (roomId === 'master_bath' || roomId === 'bathroom' || type === 'bathroom') {
+  if (roomId === 'master_bath' || roomId === 'bathroom') {
+    const isBathLightOn =
+      telemetry?.devices?.find(
+        (d) =>
+          d.id === 'bath_lights' ||
+          d.id === 'bathroom_lights' ||
+          (d.room?.includes('bath') && d.type === 'lights')
+      )?.isOn ?? isLightActive;
+
     return (
       <group position={[0, 0, 0]}>
         {/* 1. Walk-in Rainfall Glass Shower on West Side */}
@@ -1226,15 +1337,15 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
           <mesh position={[0, 1.44, 0]}>
             <cylinderGeometry args={[0.07, 0.07, 0.02, 16]} />
             <meshStandardMaterial
-              color={isLightActive ? '#e0f2fe' : '#64748b'}
-              emissive={isLightActive ? '#38bdf8' : '#000000'}
-              emissiveIntensity={isLightActive ? 2.0 : 0}
+              color={isBathLightOn ? '#e0f2fe' : '#64748b'}
+              emissive={isBathLightOn ? '#38bdf8' : '#000000'}
+              emissiveIntensity={isBathLightOn ? 2.0 : 0}
             />
           </mesh>
           <pointLight
             position={[0, 1.35, 0]}
             color="#e0f2fe"
-            intensity={isLightActive ? 3.5 : 0}
+            intensity={isBathLightOn ? 3.5 : 0}
             distance={3.5}
             decay={2}
           />
@@ -1277,7 +1388,7 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
             <meshStandardMaterial
               color="#e0f2fe"
               emissive="#38bdf8"
-              emissiveIntensity={isLightActive ? 0.6 : 0.05}
+              emissiveIntensity={isBathLightOn ? 0.6 : 0.05}
               roughness={0.05}
               metalness={0.8}
             />
@@ -1289,9 +1400,9 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
               <mesh position={[0, 0, 0]}>
                 <boxGeometry args={[0.02, 0.3, 0.06]} />
                 <meshStandardMaterial
-                  color={isLightActive ? '#fef08a' : '#cbd5e1'}
-                  emissive={isLightActive ? '#fde047' : '#000000'}
-                  emissiveIntensity={isLightActive ? 2.0 : 0}
+                  color={isBathLightOn ? '#fef08a' : '#cbd5e1'}
+                  emissive={isBathLightOn ? '#fde047' : '#000000'}
+                  emissiveIntensity={isBathLightOn ? 2.0 : 0}
                 />
               </mesh>
             </group>
@@ -1301,7 +1412,7 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
           <pointLight
             position={[0.1, 1.25, 0]}
             color="#fef08a"
-            intensity={isLightActive ? 5.5 : 0}
+            intensity={isBathLightOn ? 5.5 : 0}
             distance={5.0}
             decay={2}
           />
@@ -1314,7 +1425,15 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
   // ROOM 11: MASTER BEDROOM SUITE (Floor 2)
   // Device: master_lights (Bedside & Cove Lighting)
   // ========================================================
-  if (roomId === 'master_bedroom' || roomId === 'bedroom_master' || type === 'bedroom') {
+  if (roomId === 'master_bedroom' || roomId === 'bedroom_master') {
+    const isMasterLightOn =
+      telemetry?.devices?.find(
+        (d) =>
+          d.id === 'master_lights' ||
+          (d.room?.includes('master') && d.type === 'lights') ||
+          (d.room === 'master_bedroom' && d.type === 'lights')
+      )?.isOn ?? (telemetry ? telemetry.lightsActive : false);
+
     return (
       <group position={[0, 0, 0]}>
         {/* Distinctive Maroon & Beige Geometric Wave Pattern Rug */}
@@ -1363,15 +1482,15 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
           <mesh position={[-1.3, 0.42, 0.7]} castShadow>
             <cylinderGeometry args={[0.08, 0.12, 0.16, 12]} />
             <meshStandardMaterial
-              color={isLightActive ? '#fef08a' : '#cbd5e1'}
-              emissive={isLightActive ? '#fde047' : '#000000'}
-              emissiveIntensity={isLightActive ? 1.5 : 0}
+              color={isMasterLightOn ? '#fef08a' : '#cbd5e1'}
+              emissive={isMasterLightOn ? '#fde047' : '#000000'}
+              emissiveIntensity={isMasterLightOn ? 1.5 : 0}
             />
           </mesh>
           <pointLight
             position={[-1.3, 0.5, 0.7]}
             color="#fef08a"
-            intensity={isLightActive ? 3.0 : 0}
+            intensity={isMasterLightOn ? 3.0 : 0}
             distance={2.5}
             decay={2}
           />
@@ -1383,15 +1502,15 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
           <mesh position={[1.3, 0.42, 0.7]} castShadow>
             <cylinderGeometry args={[0.08, 0.12, 0.16, 12]} />
             <meshStandardMaterial
-              color={isLightActive ? '#fef08a' : '#cbd5e1'}
-              emissive={isLightActive ? '#fde047' : '#000000'}
-              emissiveIntensity={isLightActive ? 1.5 : 0}
+              color={isMasterLightOn ? '#fef08a' : '#cbd5e1'}
+              emissive={isMasterLightOn ? '#fde047' : '#000000'}
+              emissiveIntensity={isMasterLightOn ? 1.5 : 0}
             />
           </mesh>
           <pointLight
             position={[1.3, 0.5, 0.7]}
             color="#fef08a"
-            intensity={isLightActive ? 3.0 : 0}
+            intensity={isMasterLightOn ? 3.0 : 0}
             distance={2.5}
             decay={2}
           />
@@ -1408,9 +1527,9 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
           <mesh>
             <boxGeometry args={[width * 0.72, 0.02, 0.04]} />
             <meshStandardMaterial
-              color={isLightActive ? '#fef08a' : '#475569'}
-              emissive={isLightActive ? '#fde047' : '#000000'}
-              emissiveIntensity={isLightActive ? 1.8 : 0}
+              color={isMasterLightOn ? '#fef08a' : '#475569'}
+              emissive={isMasterLightOn ? '#fde047' : '#000000'}
+              emissiveIntensity={isMasterLightOn ? 1.8 : 0}
             />
           </mesh>
         </group>
@@ -1419,7 +1538,7 @@ export const RoomProps: FC<RoomPropsProps> = ({ type, roomId, width, depth, tele
         <pointLight
           position={[0, 1.35, 0]}
           color="#fef08a"
-          intensity={isLightActive ? 3.5 : 0}
+          intensity={isMasterLightOn ? 4.5 : 0}
           distance={4.5}
           decay={2}
         />
