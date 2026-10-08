@@ -1,19 +1,107 @@
 {
-  "living_room_temp": {
-    "id": "living_room_temp",
-    "name": "Living Room Temperature",
-    "type": "sensor",
-    "room": "Living Room",
-    "value": 21.5,
+  "living_temp": {
+    "id": "living_temp",
+    "name": "Living Room Temp Sensor",
+    "type": "climate",
+    "room": "living",
+    "value": 21.8,
     "unit": "°C",
     "lastUpdated": 1700000000000
   },
-  "living_room_light": {
-    "id": "living_room_light",
-    "name": "Main Light",
-    "type": "light",
-    "room": "Living Room",
+  "living_humidity": {
+    "id": "living_humidity",
+    "name": "Living Room Humidity",
+    "type": "sensor",
+    "room": "living",
+    "value": 45,
+    "unit": "%",
+    "lastUpdated": 1700000000000
+  },
+  "living_main_light": {
+    "id": "living_main_light",
+    "name": "Chandelier Dimmable",
+    "type": "lights",
+    "room": "living",
+    "value": true,
+    "powerKw": 0.06,
+    "lastUpdated": 1700000000000
+  },
+  "living_climate": {
+    "id": "living_climate",
+    "name": "HVAC Heat Pump",
+    "type": "climate",
+    "room": "living",
+    "value": true,
+    "powerKw": 0.25,
+    "lastUpdated": 1700000000000
+  },
+  "living_curtains": {
+    "id": "living_curtains",
+    "name": "Floor-to-Ceiling Drapery",
+    "type": "blinds",
+    "room": "living",
+    "value": true,
+    "lastUpdated": 1700000000000
+  },
+  "kitchen_exhaust": {
+    "id": "kitchen_exhaust",
+    "name": "Island induction cooktop",
+    "type": "climate",
+    "room": "kitchen",
+    "value": true,
+    "powerKw": 0.18,
+    "lastUpdated": 1700000000000
+  },
+  "spa_jacuzzi": {
+    "id": "spa_jacuzzi",
+    "name": "Corner Hydrotherapy Tub",
+    "type": "power",
+    "room": "basement_spa",
+    "value": true,
+    "powerKw": 1.85,
+    "lastUpdated": 1700000000000
+  },
+  "spa_lights": {
+    "id": "spa_lights",
+    "name": "Mood LED downlights",
+    "type": "lights",
+    "room": "basement_spa",
+    "value": true,
+    "powerKw": 0.04,
+    "lastUpdated": 1700000000000
+  },
+  "spa_heating": {
+    "id": "spa_heating",
+    "name": "Underfloor Radiant Heating",
+    "type": "climate",
+    "room": "basement_spa",
+    "value": true,
+    "powerKw": 0.45,
+    "lastUpdated": 1700000000000
+  },
+  "entrance_lock": {
+    "id": "entrance_lock",
+    "name": "Smart Deadbolt Keyless",
+    "type": "lock",
+    "room": "entrance",
+    "value": true,
+    "lastUpdated": 1700000000000
+  },
+  "garage_door": {
+    "id": "garage_door",
+    "name": "Insulated Rollup Door",
+    "type": "blinds",
+    "room": "garage",
     "value": false,
+    "lastUpdated": 1700000000000
+  },
+  "master_bedroom_climate": {
+    "id": "master_bedroom_climate",
+    "name": "Daikin Dual Inverter AC",
+    "type": "climate",
+    "room": "master_bedroom",
+    "value": 21.0,
+    "unit": "°C",
     "lastUpdated": 1700000000000
   }
 }

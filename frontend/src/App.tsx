@@ -3,7 +3,8 @@ import type { FC } from 'react';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { Maximize2, Minimize2, PanelRightOpen } from 'lucide-react';
 import { ROOMS } from './config/houseLayout';
-import type { Room3DConfig, ChaosScenario } from './types/room3d';
+import type { ChaosScenario } from './types/room3d';
+import { useDigitalTwin } from './hooks/useDigitalTwin';
 import { TopNavbar } from './components/layout/TopNavbar/TopNavbar';
 import { LeftSidebar, type NavigationTab } from './components/layout/LeftSidebar/LeftSidebar';
 import { FloorSelector } from './components/panels/FloorSelector/FloorSelector';
@@ -16,7 +17,7 @@ export const App: FC = () => {
   const [activeTab, setActiveTab] = useState<NavigationTab>('home');
   const [activeFloor, setActiveFloor] = useState<number | 'all'>(1);
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>('living');
-  const [roomsData, setRoomsData] = useState<Room3DConfig[]>(ROOMS);
+  const { isConnected, rooms: roomsData, setRooms: setRoomsData, sendCommand } = useDigitalTwin(ROOMS);
   const [activeScenario, setActiveScenario] = useState<ChaosScenario>(null);
   const [insightsOpen, setInsightsOpen] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -32,51 +33,16 @@ export const App: FC = () => {
     }
   };
 
-  // Handle interactive device toggling in room telemetry
+  // Handle interactive device toggling in room telemetry (dispatches to MQTT via backend)
   const handleToggleDevice = (roomId: string, deviceId: string) => {
-    setRoomsData((prevRooms) =>
-      prevRooms.map((room) => {
-        if (room.id !== roomId) return room;
-
-        const updatedDevices = room.telemetry.devices.map((device) => {
-          if (device.id !== deviceId) return device;
-
-          const nextIsOn = !device.isOn;
-          let nextStateDescription = device.stateDescription;
-
-          if (device.type === 'lights') {
-            nextStateDescription = nextIsOn ? 'On · Brightness 70%' : 'Off';
-          } else if (device.type === 'climate') {
-            nextStateDescription = nextIsOn ? 'Heating · Target 22°C' : 'Standby / Eco';
-          } else if (device.type === 'blinds') {
-            nextStateDescription = nextIsOn ? 'Open · 100%' : '60% open · Auto off';
-          }
-
-          return {
-            ...device,
-            isOn: nextIsOn,
-            stateDescription: nextStateDescription,
-          };
-        });
-
-        // Recalculate power draw and telemetry
-        const isAnyLightOn = updatedDevices.some((d) => d.type === 'lights' && d.isOn);
-        const isAnyHvacOn = updatedDevices.some((d) => d.type === 'climate' && d.isOn);
-        const deltaPower = (isAnyLightOn ? 60 : 0) + (isAnyHvacOn ? 250 : 0) + 110;
-
-        return {
-          ...room,
-          telemetry: {
-            ...room.telemetry,
-            lightsActive: isAnyLightOn,
-            hvacActive: isAnyHvacOn,
-            powerUsage: deltaPower,
-            currentDrawKw: deltaPower / 1000,
-            devices: updatedDevices,
-          },
-        };
-      })
-    );
+    const room = roomsData.find((r) => r.id === roomId);
+    const device = room?.telemetry.devices.find((d) => d.id === deviceId);
+    const nextIsOn = device ? !device.isOn : true;
+    sendCommand(deviceId, nextIsOn, {
+      room: roomId,
+      name: device?.name,
+      type: device?.type,
+    });
   };
 
   // Handle Chaos Scenario simulation
@@ -198,7 +164,7 @@ export const App: FC = () => {
       {/* 1. Top Global Navigation Header */}
       <TopNavbar
         title="Digital Twin"
-        isConnected={true}
+        isConnected={isConnected}
         weatherTemp="18°"
         weatherDescription="Partly cloudy"
       />

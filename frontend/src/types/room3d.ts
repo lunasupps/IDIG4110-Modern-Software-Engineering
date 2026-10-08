@@ -5,7 +5,7 @@ export interface DeviceItem {
   stateDescription: string;
   isOn?: boolean;
   statusText?: string;
-  value?: string | number;
+  value?: string | number | boolean;
   isInteractive?: boolean;
 }
 
