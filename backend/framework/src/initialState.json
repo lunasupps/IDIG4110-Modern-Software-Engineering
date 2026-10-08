@@ -522,15 +522,15 @@
     "stateDescription": "On · 2700K Warm Dining",
     "lastUpdated": 1700000000000
   },
-  "dining_credenza_lights": {
-    "id": "dining_credenza_lights",
-    "name": "Accent lighting",
+  "dining_nook_lamp": {
+    "id": "dining_nook_lamp",
+    "name": "Reading Nook Floor Lamp",
     "type": "lights",
     "room": "dining",
     "value": true,
     "powerKw": 0.03,
     "isInteractive": true,
-    "stateDescription": "On · 40% ambient",
+    "stateDescription": "On · Warm ambient reading",
     "lastUpdated": 1700000000000
   },
   "dining_climate": {

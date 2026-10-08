@@ -73,6 +73,17 @@ export function useDigitalTwin(initialRooms: Room3DConfig[]) {
   };
 }
 
+const isMatchingRoom = (devRoom?: string, roomId?: string) => {
+  if (!devRoom || !roomId) return false;
+  const d = devRoom.toLowerCase();
+  const r = roomId.toLowerCase();
+  if (d === r) return true;
+  if ((r === 'master_bath' || r === 'bathroom') && (d === 'bathroom' || d === 'master_bath')) return true;
+  if ((r === 'bedroom_master' || r === 'master_bedroom') && (d === 'master_bedroom' || d === 'bedroom_master')) return true;
+  if ((r === 'basement_bedroom' || r === 'basement_guest') && (d === 'basement_guest' || d === 'basement_bedroom')) return true;
+  return (r === 'balcony' || r === 'terrace') && (d === 'balcony' || d === 'terrace');
+};
+
 // Helper to synchronize Digital Twin state updates from MQTT/WS with Room 3D configs
 export function applyTwinStateToRooms(
   currentRooms: Room3DConfig[],
@@ -131,7 +142,7 @@ export function applyTwinStateToRooms(
 
     // Check for any newly added devices for this room from twinState that aren't in devices list
     for (const [deviceId, liveDev] of Object.entries(twinState)) {
-      if (liveDev.room?.toLowerCase() === room.id.toLowerCase()) {
+      if (isMatchingRoom(liveDev.room, room.id) || liveDev.room?.toLowerCase() === room.name.toLowerCase()) {
         const alreadyExists = updatedDevices.some((d) => d.id === deviceId);
         // Exclude dedicated room temperature/humidity sensors from the device toggle list if they are raw sensors
         const isEnvSensor =
@@ -167,7 +178,7 @@ export function applyTwinStateToRooms(
 
     // Check for room-level temperature and humidity matching room id
     for (const [key, dev] of Object.entries(twinState)) {
-      if (dev.room?.toLowerCase() === room.id.toLowerCase() || key.startsWith(room.id)) {
+      if (isMatchingRoom(dev.room, room.id) || key.startsWith(room.id)) {
         if (typeof dev.value === 'number') {
           if (dev.type === 'climate' || dev.unit === '°C' || key.includes('temp')) {
             updatedTemp = dev.value;
