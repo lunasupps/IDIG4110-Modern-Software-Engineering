@@ -5,7 +5,7 @@ import (
 )
 
 func TestCreateDevices(t *testing.T) {
-	CreateDevices(5)
+	CreateAllDevices(5)
 
 	live := GetLiveDevices()
 	event := GetEventDevices()
@@ -26,7 +26,7 @@ func TestCreateDevices(t *testing.T) {
 }
 
 func TestChangeStateBool(t *testing.T) {
-	CreateDevices(1)
+	CreateAllDevices(1)
 	events := GetEventDevices()
 	if len(events) == 0 {
 		t.Fatal("expected at least 1 event device")
