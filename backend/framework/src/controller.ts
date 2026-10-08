@@ -1,7 +1,7 @@
 import mqtt, { MqttClient } from 'mqtt';
 import { WebSocketServer, WebSocket } from 'ws';
 import { DigitalTwinModel } from './model';
-import { DeviceState, HomeTwinState, ReadingPayload, WSMessage } from './types';
+import { DeviceState, HomeTwinState, WSMessage } from './types';
 
 export class DigitalTwinController {
   private model: DigitalTwinModel;
@@ -122,6 +122,21 @@ export class DigitalTwinController {
       existing?.unit ||
       (type === 'sensor' || type === 'climate' || type === 'thermostat' ? '°C' : undefined);
 
+    const stateDescription =
+      (item.stateDescription as string) ||
+      (item.description as string) ||
+      existing?.stateDescription;
+
+    const statusText =
+      (item.statusText as string) ||
+      (item.status as string) ||
+      existing?.statusText;
+
+    const isInteractive =
+      typeof item.isInteractive === 'boolean'
+        ? item.isInteractive
+        : existing?.isInteractive;
+
     const deviceState: DeviceState = {
       id: deviceId,
       name,
@@ -130,6 +145,9 @@ export class DigitalTwinController {
       value,
       unit,
       powerKw,
+      stateDescription,
+      statusText,
+      isInteractive,
       lastUpdated: Date.now(),
     };
 
@@ -173,6 +191,9 @@ export class DigitalTwinController {
                     value: payloadObj.value !== undefined ? (payloadObj.value as number | boolean | string) : true,
                     unit: (payloadObj.unit as string) || existing?.unit,
                     powerKw: typeof payloadObj.powerKw === 'number' ? payloadObj.powerKw : existing?.powerKw,
+                    stateDescription: (payloadObj.stateDescription as string) || existing?.stateDescription,
+                    statusText: (payloadObj.statusText as string) || existing?.statusText,
+                    isInteractive: typeof payloadObj.isInteractive === 'boolean' ? payloadObj.isInteractive : existing?.isInteractive,
                     lastUpdated: Date.now(),
                   };
 

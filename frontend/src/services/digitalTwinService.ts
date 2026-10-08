@@ -6,6 +6,9 @@ export interface TwinDeviceState {
   value: number | boolean | string;
   unit?: string;
   powerKw?: number;
+  stateDescription?: string;
+  statusText?: string;
+  isInteractive?: boolean;
   lastUpdated?: number;
 }
 

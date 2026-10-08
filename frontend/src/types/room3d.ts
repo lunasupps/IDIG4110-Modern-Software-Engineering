@@ -1,12 +1,16 @@
 export interface DeviceItem {
   id: string;
   name: string;
-  type: 'lights' | 'climate' | 'blinds' | 'motion' | 'smoke' | 'power' | 'lock';
-  stateDescription: string;
+  type: 'lights' | 'climate' | 'blinds' | 'motion' | 'smoke' | 'power' | 'lock' | 'sensor' | 'thermostat' | string;
+  stateDescription?: string;
   isOn?: boolean;
   statusText?: string;
   value?: string | number | boolean;
+  unit?: string;
+  powerKw?: number;
+  room?: string;
   isInteractive?: boolean;
+  lastUpdated?: number;
 }
 
 export interface RoomTelemetry {

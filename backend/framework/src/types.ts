@@ -18,6 +18,9 @@ export interface DeviceState {
   value: number | boolean | string;
   unit?: string;
   powerKw?: number;
+  stateDescription?: string;
+  statusText?: string;
+  isInteractive?: boolean;
   lastUpdated: number;
 }
 
@@ -32,6 +35,10 @@ export interface ReadingPayload {
   value?: number | boolean | string;
   power_kw?: number;
   powerKw?: number;
+  unit?: string;
+  stateDescription?: string;
+  statusText?: string;
+  isInteractive?: boolean;
   timestamp?: string | number;
 }
 

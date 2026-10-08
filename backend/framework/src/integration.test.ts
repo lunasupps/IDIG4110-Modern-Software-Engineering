@@ -7,23 +7,31 @@ async function testIntegration() {
   const model = new DigitalTwinModel();
   const controller = new DigitalTwinController(model, 8081, 'mqtt://localhost:1883');
 
-  // Test 1: Ingest mock telemetry reading
+  // Test 1: Ingest mock telemetry reading with rich metadata
   const mockTelemetry = {
-    id: 'living_temp',
-    name: 'Living Room Temp Sensor',
-    type: 'climate',
+    id: 'living_lights',
+    name: 'Floor lamp & lights',
+    type: 'lights',
     room: 'living',
-    value: 23.4,
-    unit: '°C',
-    powerKw: 0.12,
+    value: true,
+    powerKw: 0.06,
+    stateDescription: 'Active · Warm White 2700K',
+    statusText: 'Online',
+    isInteractive: true,
   };
 
-  // Directly verify controller message processing
-  (controller as any).processIncomingMqttMessage('home/sensors/living_temp', mockTelemetry);
+  (controller as any).processIncomingMqttMessage('home/sensors/living_lights', mockTelemetry);
 
-  const updatedDev = model.getDevice('living_temp');
-  if (updatedDev && updatedDev.value === 23.4 && updatedDev.powerKw === 0.12) {
-    console.log('✓ PASS: MQTT telemetry ingestion and state update');
+  const updatedDev = model.getDevice('living_lights');
+  if (
+    updatedDev &&
+    updatedDev.value === true &&
+    updatedDev.powerKw === 0.06 &&
+    updatedDev.room === 'living' &&
+    updatedDev.stateDescription === 'Active · Warm White 2700K' &&
+    updatedDev.isInteractive === true
+  ) {
+    console.log('✓ PASS: MQTT telemetry ingestion and rich metadata state update');
   } else {
     throw new Error(`FAIL: Unexpected device state: ${JSON.stringify(updatedDev)}`);
   }
@@ -45,27 +53,56 @@ async function testIntegration() {
     throw new Error(`FAIL: Unexpected go reading state: ${JSON.stringify(humDev)}`);
   }
 
-  // Test 3: WebSocket client connection and DEVICE_COMMAND
+  // Test 3: Verify room state filtering
+  const livingRoomDevices = model.getRoomState('living');
+  if (livingRoomDevices['living_lights'] && livingRoomDevices['living_lights'].room === 'living') {
+    console.log('✓ PASS: Model room-level device state filtering');
+  } else {
+    throw new Error(`FAIL: Room state retrieval failed: ${JSON.stringify(livingRoomDevices)}`);
+  }
+
+  // Test 4: WebSocket client connection, GET_STATE, GET_ROOM_STATE, and DEVICE_COMMAND
   await new Promise<void>((resolve, reject) => {
     const ws = new WebSocket('ws://localhost:8081');
+    let step = 0;
+
     ws.on('open', () => {
+      // Step 1: Send DEVICE_COMMAND to toggle device
       ws.send(JSON.stringify({
         type: 'DEVICE_COMMAND',
-        payload: { id: 'spa_jacuzzi', value: false },
+        payload: {
+          id: 'garage_door',
+          value: false,
+          room: 'garage',
+          name: 'Automatic garage door',
+          stateDescription: 'Closed and locked',
+        },
       }));
     });
 
     ws.on('message', (data) => {
       const msg = JSON.parse(data.toString());
-      if (msg.type === 'STATE_UPDATE' && msg.payload.spa_jacuzzi && msg.payload.spa_jacuzzi.value === false) {
-        console.log('✓ PASS: WebSocket DEVICE_COMMAND correctly updated state & broadcasted');
-        ws.close();
-        resolve();
+
+      if (msg.type === 'STATE_UPDATE') {
+        if (step === 0 && msg.payload.garage_door && msg.payload.garage_door.value === false) {
+          step = 1;
+          console.log('✓ PASS: WebSocket DEVICE_COMMAND correctly updated state & broadcasted');
+
+          // Step 2: Request specific room state
+          ws.send(JSON.stringify({
+            type: 'GET_ROOM_STATE',
+            room: 'garage',
+          }));
+        } else if (step === 1 && msg.payload.garage_door) {
+          console.log('✓ PASS: WebSocket GET_ROOM_STATE returned filtered room twin state');
+          ws.close();
+          resolve();
+        }
       }
     });
 
     ws.on('error', reject);
-    setTimeout(() => reject(new Error('WebSocket timeout')), 4000);
+    setTimeout(() => reject(new Error('WebSocket timeout')), 5000);
   });
 
   console.log('All controller integration tests passed successfully!');

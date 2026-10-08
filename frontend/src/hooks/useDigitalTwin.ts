@@ -31,64 +31,35 @@ export function useDigitalTwin(initialRooms: Room3DConfig[]) {
 
   const sendCommand = useCallback(
     (deviceId: string, value: boolean | number | string, extra?: Partial<TwinDeviceState>) => {
-      // Send over WebSocket -> Controller -> Mosquitto MQTT
+      // 1. Send over WebSocket -> Controller -> Mosquitto MQTT
       digitalTwinService.sendDeviceCommand({
         id: deviceId,
         value,
         ...extra,
       });
 
-      // Optimistically update local rooms state
-      setRooms((prevRooms) =>
-        prevRooms.map((room) => {
-          const hasDevice = room.telemetry.devices.some((d) => d.id === deviceId);
-          if (!hasDevice) return room;
+      // 2. Optimistically update local twinState map
+      setTwinState((prev) => {
+        const existing = prev[deviceId];
+        const nextState: TwinDeviceState = {
+          id: deviceId,
+          name: extra?.name || existing?.name || deviceId,
+          type: extra?.type || existing?.type || 'switch',
+          room: extra?.room || existing?.room || 'general',
+          value,
+          unit: extra?.unit || existing?.unit,
+          powerKw: typeof extra?.powerKw === 'number' ? extra?.powerKw : existing?.powerKw,
+          stateDescription: extra?.stateDescription || existing?.stateDescription,
+          statusText: extra?.statusText || existing?.statusText,
+          isInteractive: extra?.isInteractive ?? existing?.isInteractive ?? true,
+          lastUpdated: Date.now(),
+        };
 
-          const updatedDevices: DeviceItem[] = room.telemetry.devices.map((device) => {
-            if (device.id !== deviceId) return device;
-
-            const nextIsOn = typeof value === 'boolean' ? value : device.isOn;
-            let nextDesc = device.stateDescription;
-
-            if (typeof value === 'boolean') {
-              if (device.type === 'lights') {
-                nextDesc = value ? 'On · Brightness 70%' : 'Off';
-              } else if (device.type === 'climate') {
-                nextDesc = value ? 'Heating · Target 22°C' : 'Standby / Eco';
-              } else if (device.type === 'blinds') {
-                nextDesc = value ? 'Open · 100%' : '60% open · Auto off';
-              } else if (device.type === 'lock') {
-                nextDesc = value ? 'Locked · Secure' : 'Unlocked';
-              } else {
-                nextDesc = value ? 'Active' : 'Standby';
-              }
-            }
-
-            return {
-              ...device,
-              isOn: nextIsOn,
-              value: typeof value === 'number' || typeof value === 'string' ? value : device.value,
-              stateDescription: nextDesc,
-            };
-          });
-
-          const isAnyLightOn = updatedDevices.some((d) => d.type === 'lights' && d.isOn);
-          const isAnyHvacOn = updatedDevices.some((d) => d.type === 'climate' && d.isOn);
-          const deltaPower = (isAnyLightOn ? 60 : 0) + (isAnyHvacOn ? 250 : 0) + 110;
-
-          return {
-            ...room,
-            telemetry: {
-              ...room.telemetry,
-              lightsActive: isAnyLightOn,
-              hvacActive: isAnyHvacOn,
-              powerUsage: deltaPower,
-              currentDrawKw: deltaPower / 1000,
-              devices: updatedDevices,
-            },
-          };
-        })
-      );
+        const updatedTwin = { ...prev, [deviceId]: nextState };
+        // Apply to rooms as well
+        setRooms((prevRooms) => applyTwinStateToRooms(prevRooms, updatedTwin));
+        return updatedTwin;
+      });
     },
     []
   );
@@ -110,8 +81,8 @@ export function applyTwinStateToRooms(
   return currentRooms.map((room) => {
     let updatedTemp = room.telemetry.temperature;
     let updatedHumidity = room.telemetry.humidity;
-    let updatedPowerKw = room.telemetry.currentDrawKw;
 
+    // Map existing devices and update from twinState
     const updatedDevices: DeviceItem[] = room.telemetry.devices.map((device) => {
       const liveDevice = twinState[device.id];
       if (!liveDevice) return device;
@@ -123,25 +94,80 @@ export function applyTwinStateToRooms(
             ? liveDevice.value > 0
             : liveDevice.value === 'true' || liveDevice.value === 'on';
 
-      let stateDesc = device.stateDescription;
-      if (typeof liveDevice.value === 'boolean') {
-        stateDesc = liveDevice.value ? 'Active · Online' : 'Standby / Off';
-      } else if (typeof liveDevice.value === 'number') {
-        stateDesc = `${liveDevice.value}${liveDevice.unit || ''}`;
+      let stateDesc = liveDevice.stateDescription || device.stateDescription;
+      if (!liveDevice.stateDescription) {
+        if (typeof liveDevice.value === 'boolean') {
+          if (device.type === 'lights') {
+            stateDesc = liveDevice.value ? 'On · Active' : 'Off';
+          } else if (device.type === 'climate') {
+            stateDesc = liveDevice.value ? 'Active · Target set' : 'Standby / Eco';
+          } else if (device.type === 'blinds') {
+            stateDesc = liveDevice.value ? 'Open · 100%' : 'Closed';
+          } else if (device.type === 'lock') {
+            stateDesc = liveDevice.value ? 'Locked · Secure' : 'Unlocked';
+          } else {
+            stateDesc = liveDevice.value ? 'Active' : 'Standby';
+          }
+        } else if (typeof liveDevice.value === 'number') {
+          stateDesc = `${liveDevice.value}${liveDevice.unit || ''}`;
+        }
       }
 
       return {
         ...device,
+        name: liveDevice.name || device.name,
+        type: liveDevice.type || device.type,
+        room: liveDevice.room || device.room || room.id,
         isOn,
         value: liveDevice.value,
+        unit: liveDevice.unit || device.unit,
+        powerKw: typeof liveDevice.powerKw === 'number' ? liveDevice.powerKw : device.powerKw,
         stateDescription: stateDesc,
-        statusText: isOn ? 'Online' : 'Standby',
+        statusText: liveDevice.statusText || (isOn ? 'Online' : 'Standby'),
+        isInteractive: liveDevice.isInteractive ?? device.isInteractive ?? true,
+        lastUpdated: liveDevice.lastUpdated || device.lastUpdated,
       };
     });
 
-    // Check for room-level sensors matching room id (e.g. "living_temp", "living_humidity")
+    // Check for any newly added devices for this room from twinState that aren't in devices list
+    for (const [deviceId, liveDev] of Object.entries(twinState)) {
+      if (liveDev.room?.toLowerCase() === room.id.toLowerCase()) {
+        const alreadyExists = updatedDevices.some((d) => d.id === deviceId);
+        // Exclude dedicated room temperature/humidity sensors from the device toggle list if they are raw sensors
+        const isEnvSensor =
+          deviceId === `${room.id}_temp` ||
+          deviceId === `${room.id}_humidity` ||
+          (liveDev.type === 'sensor' && !liveDev.isInteractive && (liveDev.unit === '°C' || liveDev.unit === '%'));
+
+        if (!alreadyExists && !isEnvSensor) {
+          const isOn =
+            typeof liveDev.value === 'boolean'
+              ? liveDev.value
+              : typeof liveDev.value === 'number'
+                ? liveDev.value > 0
+                : liveDev.value === 'true' || liveDev.value === 'on';
+
+          updatedDevices.push({
+            id: deviceId,
+            name: liveDev.name || deviceId,
+            type: liveDev.type || 'sensor',
+            room: room.id,
+            isOn,
+            value: liveDev.value,
+            unit: liveDev.unit,
+            powerKw: liveDev.powerKw,
+            stateDescription: liveDev.stateDescription || (isOn ? 'Online' : 'Standby'),
+            statusText: liveDev.statusText || (isOn ? 'Online' : 'Standby'),
+            isInteractive: liveDev.isInteractive ?? (typeof liveDev.value === 'boolean'),
+            lastUpdated: liveDev.lastUpdated,
+          });
+        }
+      }
+    }
+
+    // Check for room-level temperature and humidity matching room id
     for (const [key, dev] of Object.entries(twinState)) {
-      if (dev.room === room.id || key.startsWith(room.id)) {
+      if (dev.room?.toLowerCase() === room.id.toLowerCase() || key.startsWith(room.id)) {
         if (typeof dev.value === 'number') {
           if (dev.type === 'climate' || dev.unit === '°C' || key.includes('temp')) {
             updatedTemp = dev.value;
@@ -149,10 +175,37 @@ export function applyTwinStateToRooms(
             updatedHumidity = dev.value;
           }
         }
-        if (dev.powerKw !== undefined && typeof dev.powerKw === 'number') {
-          updatedPowerKw = dev.powerKw;
-        }
       }
+    }
+
+    // Calculate dynamic power usage based on all active devices
+    let calculatedPowerKw = 0;
+    for (const d of updatedDevices) {
+      if (d.isOn !== false && typeof d.powerKw === 'number') {
+        calculatedPowerKw += d.powerKw;
+      }
+    }
+
+    // Temperature status descriptor
+    let tempStatus: string;
+    if (updatedTemp >= 35) {
+      tempStatus = 'Critical High';
+    } else if (updatedTemp > 24) {
+      tempStatus = 'Warm';
+    } else if (updatedTemp < 18) {
+      tempStatus = 'Cool';
+    } else {
+      tempStatus = room.telemetry.tempStatus || 'Comfortable';
+    }
+
+    // Humidity status descriptor
+    let humidityStatus: string;
+    if (updatedHumidity > 60) {
+      humidityStatus = 'Humid';
+    } else if (updatedHumidity < 35) {
+      humidityStatus = 'Dry';
+    } else {
+      humidityStatus = room.telemetry.humidityStatus || 'Optimal range';
     }
 
     const isAnyLightOn = updatedDevices.some((d) => d.type === 'lights' && d.isOn);
@@ -163,11 +216,13 @@ export function applyTwinStateToRooms(
       telemetry: {
         ...room.telemetry,
         temperature: updatedTemp,
+        tempStatus,
         humidity: updatedHumidity,
+        humidityStatus,
         lightsActive: isAnyLightOn,
         hvacActive: isAnyHvacOn,
-        currentDrawKw: updatedPowerKw,
-        powerUsage: Math.round(updatedPowerKw * 1000),
+        currentDrawKw: parseFloat(calculatedPowerKw.toFixed(2)),
+        powerUsage: Math.round(calculatedPowerKw * 1000),
         devices: updatedDevices,
       },
     };
