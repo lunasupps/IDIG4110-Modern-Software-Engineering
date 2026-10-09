@@ -13,6 +13,18 @@ const client = mqtt.connect(brokerUrl, {
 // Load devices catalog from initialState.json
 const initialStatePath = path.join(__dirname, 'initialState.json');
 let devicesMap: Record<string, DeviceState> = {};
+const activeChaosRooms: Set<string> = new Set();
+
+const normalizeRoom = (room: string): string => {
+  const r = room.toLowerCase().trim();
+  if (r === 'master_bath' || r === 'bathroom') return 'bathroom';
+  if (r === 'bedroom_master' || r === 'master_bedroom') return 'master_bedroom';
+  if (r === 'basement_bedroom' || r === 'basement_guest' || r === 'guest') return 'basement_guest';
+  if (r === 'basement_spa' || r === 'spa') return 'basement_spa';
+  if (r === 'balcony' || r === 'terrace') return 'balcony';
+  if (r === 'office' || r === 'lounge') return 'office';
+  return r;
+};
 
 try {
   if (fs.existsSync(initialStatePath)) {
@@ -28,12 +40,12 @@ client.on('connect', () => {
   console.log('Mock Telemetry: Connected to Mosquitto MQTT Broker!');
   console.log('Mock Telemetry: Starting periodic sensor publishing on home/sensors/<device_id>...');
 
-  // Subscribe to commands bus to keep mock simulated state in sync with user controls
-  client.subscribe('home/commands/#', (err) => {
+  // Subscribe to commands and chaos bus
+  client.subscribe(['home/commands/#', 'home/chaos/#'], (err) => {
     if (err) {
-      console.error('Mock Telemetry: Failed to subscribe to home/commands/#:', err);
+      console.error('Mock Telemetry: Failed to subscribe to topics:', err);
     } else {
-      console.log('Mock Telemetry: Subscribed to home/commands/# for bi-directional command sync');
+      console.log('Mock Telemetry: Subscribed to home/commands/# and home/chaos/#');
     }
   });
 
@@ -52,20 +64,27 @@ client.on('connect', () => {
 
   // 2. Periodic telemetry updates (simulating dynamic live fluctuations across rooms)
   setInterval(() => {
-    // A. Temperature and Humidity drift in various rooms
+    // A. Temperature and Humidity drift across all 12 rooms
     const tempSensors = [
+      { id: 'spa_temp', base: 23.5, room: 'basement_spa', name: 'Spa Temperature Sensor' },
+      { id: 'guest_temp', base: 21.0, room: 'basement_guest', name: 'Guest Suite Temp Sensor' },
+      { id: 'basement_temp', base: 20.8, room: 'basement_lounge', name: 'Basement Lounge Temp' },
+      { id: 'entrance_temp', base: 19.5, room: 'entrance', name: 'Entrance Hall Temp' },
       { id: 'living_temp', base: 21.4, room: 'living', name: 'Living Room Temp Sensor' },
       { id: 'kitchen_temp', base: 21.6, room: 'kitchen', name: 'Kitchen Temp Sensor' },
-      { id: 'master_temp', base: 20.0, room: 'master_bedroom', name: 'Master Bedroom Temp' },
-      { id: 'spa_temp', base: 23.5, room: 'basement_spa', name: 'Spa Temperature Sensor' },
+      { id: 'dining_temp', base: 21.2, room: 'dining', name: 'Dining Room Temp Sensor' },
       { id: 'garage_temp', base: 18.2, room: 'garage', name: 'Garage Temp Sensor' },
-      { id: 'balcony_temp', base: 18.0, room: 'balcony', name: 'Terrace Temp Sensor' },
+      { id: 'master_temp', base: 20.0, room: 'master_bedroom', name: 'Master Bedroom Temp' },
       { id: 'bathroom_temp', base: 23.5, room: 'bathroom', name: 'Master Bath Temp Sensor' },
+      { id: 'balcony_temp', base: 18.0, room: 'balcony', name: 'Terrace Temp Sensor' },
       { id: 'office_temp', base: 21.0, room: 'office', name: 'Upper Lounge Temp' },
     ];
 
     for (const sensor of tempSensors) {
-      const offset = (Math.random() - 0.5) * 0.4;
+      if (activeChaosRooms.has(normalizeRoom(sensor.room))) {
+        continue;
+      }
+      const offset = (Math.random() - 0.5) * 0.6;
       const currentTemp = parseFloat((sensor.base + offset).toFixed(1));
       const payload: DeviceState = {
         id: sensor.id,
@@ -83,15 +102,24 @@ client.on('connect', () => {
     }
 
     const humiditySensors = [
+      { id: 'spa_humidity', base: 58, room: 'basement_spa', name: 'Spa Humidity Sensor' },
+      { id: 'guest_humidity', base: 46, room: 'basement_guest', name: 'Guest Suite Humidity' },
+      { id: 'basement_humidity', base: 48, room: 'basement_lounge', name: 'Basement Lounge Humidity' },
+      { id: 'entrance_humidity', base: 42, room: 'entrance', name: 'Entrance Humidity' },
       { id: 'living_humidity', base: 45, room: 'living', name: 'Living Room Humidity' },
       { id: 'kitchen_humidity', base: 45, room: 'kitchen', name: 'Kitchen Humidity' },
-      { id: 'spa_humidity', base: 58, room: 'basement_spa', name: 'Spa Humidity Sensor' },
-      { id: 'bathroom_humidity', base: 62, room: 'bathroom', name: 'Master Bath Humidity' },
+      { id: 'dining_humidity', base: 44, room: 'dining', name: 'Dining Room Humidity' },
+      { id: 'garage_humidity', base: 50, room: 'garage', name: 'Garage Humidity' },
       { id: 'master_humidity', base: 42, room: 'master_bedroom', name: 'Master Bedroom Humidity' },
+      { id: 'bathroom_humidity', base: 62, room: 'bathroom', name: 'Master Bath Humidity' },
       { id: 'balcony_humidity', base: 58, room: 'balcony', name: 'Terrace Humidity' },
+      { id: 'office_humidity', base: 41, room: 'office', name: 'Upper Lounge Humidity' },
     ];
 
     for (const sensor of humiditySensors) {
+      if (activeChaosRooms.has(normalizeRoom(sensor.room))) {
+        continue;
+      }
       const humOffset = Math.round((Math.random() - 0.5) * 4);
       const currentHum = Math.max(30, Math.min(85, sensor.base + humOffset));
       const payload: DeviceState = {
@@ -142,7 +170,7 @@ client.on('connect', () => {
   }, 2500);
 });
 
-// 3. Listen for commands to update internal simulation state
+// 3. Listen for commands and chaos to update internal simulation state
 client.on('message', (topic, message) => {
   if (topic.startsWith('home/commands/')) {
     try {
@@ -159,6 +187,19 @@ client.on('message', (topic, message) => {
       }
     } catch (err) {
       console.warn('Mock Telemetry: Error parsing command message:', err);
+    }
+  } else if (topic.startsWith('home/chaos/')) {
+    try {
+      const payload = JSON.parse(message.toString());
+      if (payload.action === 'start' && payload.room) {
+        activeChaosRooms.add(normalizeRoom(payload.room));
+      } else if (payload.action === 'stop' && payload.room) {
+        activeChaosRooms.delete(normalizeRoom(payload.room));
+      } else if (payload.action === 'reset') {
+        activeChaosRooms.clear();
+      }
+    } catch (err) {
+      console.warn('Mock Telemetry: Error parsing chaos message:', err);
     }
   }
 });

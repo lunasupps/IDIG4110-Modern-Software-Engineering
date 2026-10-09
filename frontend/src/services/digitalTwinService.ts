@@ -1,3 +1,5 @@
+import type { ActiveChaosMap, ChaosScenario } from '../types/room3d';
+
 export interface TwinDeviceState {
   id: string;
   name: string;
@@ -18,6 +20,7 @@ export interface HomeTwinState {
 
 export type ConnectionStateListener = (connected: boolean) => void;
 export type StateUpdateListener = (state: HomeTwinState) => void;
+export type ChaosUpdateListener = (chaos: ActiveChaosMap) => void;
 
 class DigitalTwinService {
   private ws: WebSocket | null = null;
@@ -25,6 +28,7 @@ class DigitalTwinService {
   private isConnected: boolean = false;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private stateListeners: Set<StateUpdateListener> = new Set();
+  private chaosListeners: Set<ChaosUpdateListener> = new Set();
   private connectionListeners: Set<ConnectionStateListener> = new Set();
 
   constructor(
@@ -54,8 +58,13 @@ class DigitalTwinService {
       this.ws.onmessage = (event: MessageEvent) => {
         try {
           const message = JSON.parse(event.data);
-          if (message.type === 'STATE_UPDATE' && message.payload) {
-            this.notifyStateListeners(message.payload as HomeTwinState);
+          if (message.type === 'STATE_UPDATE') {
+            if (message.payload) {
+              this.notifyStateListeners(message.payload as HomeTwinState);
+            }
+            if (message.chaos) {
+              this.notifyChaosListeners(message.chaos as ActiveChaosMap);
+            }
           }
         } catch (err) {
           console.warn('[DigitalTwin] Error parsing message from server:', err);
@@ -105,9 +114,33 @@ class DigitalTwinService {
     }
   }
 
+  public sendChaosEvent(
+    action: 'start' | 'stop' | 'reset',
+    room?: string,
+    scenario?: ChaosScenario
+  ): void {
+    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+      this.ws.send(
+        JSON.stringify({
+          type: 'CHAOS_EVENT',
+          payload: {
+            action,
+            room,
+            scenario,
+          },
+        })
+      );
+    }
+  }
+
   public onStateUpdate(listener: StateUpdateListener): () => void {
     this.stateListeners.add(listener);
     return () => this.stateListeners.delete(listener);
+  }
+
+  public onChaosUpdate(listener: ChaosUpdateListener): () => void {
+    this.chaosListeners.add(listener);
+    return () => this.chaosListeners.delete(listener);
   }
 
   public onConnectionChange(listener: ConnectionStateListener): () => void {
@@ -119,6 +152,12 @@ class DigitalTwinService {
   private notifyStateListeners(state: HomeTwinState): void {
     for (const listener of this.stateListeners) {
       listener(state);
+    }
+  }
+
+  private notifyChaosListeners(chaos: ActiveChaosMap): void {
+    for (const listener of this.chaosListeners) {
+      listener(chaos);
     }
   }
 

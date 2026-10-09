@@ -1,15 +1,27 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import {
   digitalTwinService,
   type HomeTwinState,
   type TwinDeviceState,
 } from '../services/digitalTwinService';
-import type { Room3DConfig, DeviceItem } from '../types/room3d';
+import type { Room3DConfig, DeviceItem, ChaosScenario, ActiveChaosMap } from '../types/room3d';
 
 export function useDigitalTwin(initialRooms: Room3DConfig[]) {
   const [isConnected, setIsConnected] = useState<boolean>(false);
   const [twinState, setTwinState] = useState<HomeTwinState>({});
+  const [activeChaos, setActiveChaos] = useState<Record<string, ChaosScenario>>({});
   const [rooms, setRooms] = useState<Room3DConfig[]>(initialRooms);
+
+  const twinStateRef = useRef<HomeTwinState>({});
+  const activeChaosRef = useRef<Record<string, ChaosScenario>>({});
+
+  useEffect(() => {
+    twinStateRef.current = twinState;
+  }, [twinState]);
+
+  useEffect(() => {
+    activeChaosRef.current = activeChaos;
+  }, [activeChaos]);
 
   useEffect(() => {
     digitalTwinService.connect();
@@ -19,13 +31,30 @@ export function useDigitalTwin(initialRooms: Room3DConfig[]) {
     });
 
     const unsubState = digitalTwinService.onStateUpdate((newState) => {
+      twinStateRef.current = newState;
       setTwinState(newState);
-      setRooms((prevRooms) => applyTwinStateToRooms(prevRooms, newState));
+      setRooms((prevRooms) => applyTwinStateToRooms(prevRooms, newState, activeChaosRef.current));
+    });
+
+    const unsubChaos = digitalTwinService.onChaosUpdate((chaosMap: ActiveChaosMap) => {
+      const parsed: Record<string, ChaosScenario> = {};
+      for (const [room, info] of Object.entries(chaosMap)) {
+        if (!info) continue;
+        if (typeof info === 'string') {
+          parsed[room] = info as ChaosScenario;
+        } else if (typeof info === 'object' && info.scenario) {
+          parsed[room] = info.scenario;
+        }
+      }
+      activeChaosRef.current = parsed;
+      setActiveChaos(parsed);
+      setRooms((prevRooms) => applyTwinStateToRooms(prevRooms, twinStateRef.current, parsed));
     });
 
     return () => {
       unsubConn();
       unsubState();
+      unsubChaos();
     };
   }, []);
 
@@ -57,41 +86,82 @@ export function useDigitalTwin(initialRooms: Room3DConfig[]) {
 
         const updatedTwin = { ...prev, [deviceId]: nextState };
         // Apply to rooms as well
-        setRooms((prevRooms) => applyTwinStateToRooms(prevRooms, updatedTwin));
+        setRooms((prevRooms) => applyTwinStateToRooms(prevRooms, updatedTwin, activeChaos));
         return updatedTwin;
       });
     },
-    []
+    [activeChaos]
   );
+
+  const triggerChaos = useCallback((room: string, scenario: ChaosScenario) => {
+    if (!scenario) return;
+    digitalTwinService.sendChaosEvent('start', room, scenario);
+    setActiveChaos((prev) => {
+      const next = { ...prev, [room]: scenario };
+      setRooms((prevRooms) => applyTwinStateToRooms(prevRooms, twinState, next));
+      return next;
+    });
+  }, [twinState]);
+
+  const stopChaos = useCallback((room: string) => {
+    digitalTwinService.sendChaosEvent('stop', room);
+    setActiveChaos((prev) => {
+      const next = { ...prev };
+      delete next[room];
+      setRooms((prevRooms) => applyTwinStateToRooms(prevRooms, twinState, next));
+      return next;
+    });
+  }, [twinState]);
+
+  const resetAllChaos = useCallback(() => {
+    digitalTwinService.sendChaosEvent('reset');
+    setActiveChaos({});
+    setRooms((prevRooms) => applyTwinStateToRooms(prevRooms, twinState, {}));
+  }, [twinState]);
 
   return {
     isConnected,
     twinState,
+    activeChaos,
     rooms,
     setRooms,
     sendCommand,
+    triggerChaos,
+    stopChaos,
+    resetAllChaos,
   };
 }
 
 const isMatchingRoom = (devRoom?: string, roomId?: string) => {
   if (!devRoom || !roomId) return false;
-  const d = devRoom.toLowerCase();
-  const r = roomId.toLowerCase();
+  const d = devRoom.toLowerCase().trim();
+  const r = roomId.toLowerCase().trim();
   if (d === r) return true;
   if ((r === 'master_bath' || r === 'bathroom') && (d === 'bathroom' || d === 'master_bath')) return true;
   if ((r === 'bedroom_master' || r === 'master_bedroom') && (d === 'master_bedroom' || d === 'bedroom_master')) return true;
-  if ((r === 'basement_bedroom' || r === 'basement_guest') && (d === 'basement_guest' || d === 'basement_bedroom')) return true;
+  if ((r === 'basement_bedroom' || r === 'basement_guest' || r === 'guest') && (d === 'basement_guest' || d === 'basement_bedroom' || d === 'guest')) return true;
+  if ((r === 'basement_spa' || r === 'spa') && (d === 'basement_spa' || d === 'spa')) return true;
+  if ((r === 'office' || r === 'lounge' || r === 'upper_lounge') && (d === 'office' || d === 'lounge' || d === 'upper_lounge')) return true;
+  if ((r === 'dining' || r === 'dining_room') && (d === 'dining' || d === 'dining_room')) return true;
+  if ((r === 'living' || r === 'living_room') && (d === 'living' || d === 'living_room')) return true;
   return (r === 'balcony' || r === 'terrace') && (d === 'balcony' || d === 'terrace');
 };
 
 // Helper to synchronize Digital Twin state updates from MQTT/WS with Room 3D configs
 export function applyTwinStateToRooms(
   currentRooms: Room3DConfig[],
-  twinState: HomeTwinState
+  twinState: HomeTwinState,
+  chaosMap?: Record<string, ChaosScenario>
 ): Room3DConfig[] {
   return currentRooms.map((room) => {
     let updatedTemp = room.telemetry.temperature;
     let updatedHumidity = room.telemetry.humidity;
+
+    const roomChaos =
+      chaosMap?.[room.id] ||
+      chaosMap?.[room.name.toLowerCase()] ||
+      (chaosMap ? Object.entries(chaosMap).find(([k]) => isMatchingRoom(k, room.id))?.[1] : null) ||
+      null;
 
     // Map existing devices and update from twinState
     const updatedDevices: DeviceItem[] = room.telemetry.devices.map((device) => {
@@ -148,6 +218,8 @@ export function applyTwinStateToRooms(
         const isEnvSensor =
           deviceId === `${room.id}_temp` ||
           deviceId === `${room.id}_humidity` ||
+          deviceId.endsWith('_temp') ||
+          deviceId.endsWith('_humidity') ||
           (liveDev.type === 'sensor' && !liveDev.isInteractive && (liveDev.unit === '°C' || liveDev.unit === '%'));
 
         if (!alreadyExists && !isEnvSensor) {
@@ -177,16 +249,36 @@ export function applyTwinStateToRooms(
     }
 
     // Check for room-level temperature and humidity matching room id
+    let roomTempSensorValue: number | undefined;
+    let roomHumSensorValue: number | undefined;
+
     for (const [key, dev] of Object.entries(twinState)) {
-      if (isMatchingRoom(dev.room, room.id) || key.startsWith(room.id)) {
+      if (
+        isMatchingRoom(dev.room, room.id) ||
+        key.startsWith(room.id) ||
+        key.startsWith(room.id.replace('basement_', ''))
+      ) {
         if (typeof dev.value === 'number') {
-          if (dev.type === 'climate' || dev.unit === '°C' || key.includes('temp')) {
-            updatedTemp = dev.value;
-          } else if (dev.unit === '%' || key.includes('humidity')) {
-            updatedHumidity = dev.value;
+          if (key.includes('temp') || (!dev.isInteractive && dev.unit === '°C')) {
+            roomTempSensorValue = dev.value;
+          } else if ((dev.type === 'climate' || dev.unit === '°C') && roomTempSensorValue === undefined) {
+            roomTempSensorValue = dev.value;
+          }
+
+          if (key.includes('humidity') || (!dev.isInteractive && dev.unit === '%')) {
+            roomHumSensorValue = dev.value;
+          } else if (dev.unit === '%' && roomHumSensorValue === undefined) {
+            roomHumSensorValue = dev.value;
           }
         }
       }
+    }
+
+    if (roomTempSensorValue !== undefined) {
+      updatedTemp = roomTempSensorValue;
+    }
+    if (roomHumSensorValue !== undefined) {
+      updatedHumidity = roomHumSensorValue;
     }
 
     // Calculate dynamic power usage based on all active devices
@@ -224,8 +316,10 @@ export function applyTwinStateToRooms(
 
     return {
       ...room,
+      activeChaos: roomChaos,
       telemetry: {
         ...room.telemetry,
+        activeChaos: roomChaos,
         temperature: updatedTemp,
         tempStatus,
         humidity: updatedHumidity,

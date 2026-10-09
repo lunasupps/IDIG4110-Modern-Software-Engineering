@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import type { FC } from 'react';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { Maximize2, Minimize2, PanelRightOpen, Activity, ArrowLeft } from 'lucide-react';
@@ -18,7 +18,16 @@ export const App: FC = () => {
   const [activeTab, setActiveTab] = useState<NavigationTab>('home');
   const [activeFloor, setActiveFloor] = useState<number | 'all'>(1);
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>('living');
-  const { isConnected, twinState, rooms: roomsData, setRooms: setRoomsData, sendCommand } = useDigitalTwin(ROOMS);
+  const {
+    isConnected,
+    twinState,
+    activeChaos,
+    rooms: roomsData,
+    sendCommand,
+    triggerChaos,
+    stopChaos,
+    resetAllChaos,
+  } = useDigitalTwin(ROOMS);
   const [activeScenario, setActiveScenario] = useState<ChaosScenario>(null);
   const [insightsOpen, setInsightsOpen] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -28,6 +37,16 @@ export const App: FC = () => {
 
   // Handle room selection in 3D canvas or insights
   const handleSelectRoom = (roomId: string) => {
+    if (activeScenario) {
+      // In chaos targeting mode: unleash scenario on the clicked room
+      triggerChaos(roomId, activeScenario);
+      setSelectedRoomId(roomId);
+      if (!insightsOpen) {
+        setInsightsOpen(true);
+      }
+      return;
+    }
+
     setSelectedRoomId((prev) => (prev === roomId ? null : roomId));
     if (!insightsOpen) {
       setInsightsOpen(true);
@@ -56,86 +75,21 @@ export const App: FC = () => {
     setInsightsOpen(true);
   };
 
-  // Handle Chaos Scenario simulation
+  // Handle Chaos Scenario tool selection
   const handleScenarioSelect = (scenario: ChaosScenario) => {
     setActiveScenario(scenario);
-
-    if (!scenario) {
-      // Reset to original room configs
-      setRoomsData(ROOMS);
-      return;
-    }
-
-    setRoomsData((prev) =>
-      prev.map((room) => {
-        if (scenario === 'fire' && (room.id === 'living' || room.id === 'kitchen')) {
-          return {
-            ...room,
-            telemetry: {
-              ...room.telemetry,
-              temperature: 48.5,
-              tempStatus: 'Critical High',
-              humidityStatus: 'Warning',
-              devices: room.telemetry.devices.map((d) =>
-                d.type === 'smoke'
-                  ? { ...d, stateDescription: 'SMOKE ALARM ACTIVE · Evacuate', statusText: 'ALARM' }
-                  : d
-              ),
-            },
-          };
-        }
-
-        if (scenario === 'powerOutage') {
-          return {
-            ...room,
-            telemetry: {
-              ...room.telemetry,
-              lightsActive: false,
-              hvacActive: false,
-              powerUsage: 15,
-              currentDrawKw: 0.02,
-              devices: room.telemetry.devices.map((d) =>
-                d.type === 'lights' || d.type === 'climate'
-                  ? { ...d, isOn: false, stateDescription: 'Grid Offline · Battery Backup' }
-                  : d
-              ),
-            },
-          };
-        }
-
-        if (scenario === 'breakIn' && (room.id === 'entrance' || room.id === 'garage')) {
-          return {
-            ...room,
-            telemetry: {
-              ...room.telemetry,
-              occupancy: 3,
-              devices: room.telemetry.devices.map((d) =>
-                d.type === 'motion'
-                  ? { ...d, stateDescription: 'INTRUSION DETECTED · Lock initiated', statusText: 'ALARM' }
-                  : d
-              ),
-            },
-          };
-        }
-
-        if (scenario === 'gasLeak' && (room.id === 'kitchen' || room.id === 'basement_lounge' || room.id === 'garage')) {
-          return {
-            ...room,
-            telemetry: {
-              ...room.telemetry,
-              devices: room.telemetry.devices.map((d) =>
-                d.type === 'smoke'
-                  ? { ...d, stateDescription: 'GAS HAZARD DETECTED · Exhaust boosted', statusText: 'ALARM' }
-                  : d
-              ),
-            },
-          };
-        }
-
-        return room;
-      })
-    );
   };
+
+  // Keyboard shortcut: Escape cancels chaos targeting mode
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && activeScenario) {
+        setActiveScenario(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [activeScenario]);
 
   // Zoom controls helpers
   const handleZoomIn = () => {
@@ -175,14 +129,21 @@ export const App: FC = () => {
     return total + r.telemetry.devices.filter((d) => d.isOn !== false).length;
   }, 0);
 
+  // Compute live outdoor weather temperature from Terrace sensor
+  const outdoorRoom = roomsData.find((r) => r.id === 'balcony');
+  const outdoorTempDisplay =
+    outdoorRoom && typeof outdoorRoom.telemetry.temperature === 'number'
+      ? `${outdoorRoom.telemetry.temperature.toFixed(1)}°C`
+      : '18.0°C';
+
   return (
     <div className="w-screen h-screen flex flex-col bg-slate-50 text-slate-900 overflow-hidden select-none">
       {/* 1. Top Global Navigation Header */}
       <TopNavbar
         title="Digital Twin"
         isConnected={isConnected}
-        weatherTemp="18°"
-        weatherDescription="Partly cloudy"
+        weatherTemp={outdoorTempDisplay}
+        weatherDescription="Terrace Weather Station"
       />
 
       {/* 2. Main App Content Row */}
@@ -228,13 +189,23 @@ export const App: FC = () => {
                 </div>
               </div>
 
-              {/* Status Line: All systems normal & Selected Room */}
+              {/* Status Line: All systems normal / Incident Status & Selected Room */}
               <div className="flex flex-wrap items-center justify-between text-xs mt-1">
                 <div className="flex items-center gap-3">
-                  <span className="flex items-center gap-1.5 font-semibold text-slate-800">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                    All systems normal
-                  </span>
+                  {Object.keys(activeChaos).length > 0 ? (
+                    <span className="flex items-center gap-1.5 font-bold text-rose-700 animate-pulse">
+                      <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />
+                      <span>
+                        Incident active in {Object.keys(activeChaos).length} room
+                        {Object.keys(activeChaos).length > 1 ? 's' : ''}
+                      </span>
+                    </span>
+                  ) : (
+                    <span className="flex items-center gap-1.5 font-semibold text-slate-800">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                      All systems normal
+                    </span>
+                  )}
                   <span className="text-slate-500">{onlineDeviceCount} devices online</span>
                 </div>
 
@@ -264,6 +235,7 @@ export const App: FC = () => {
                 selectedRoomId={selectedRoomId}
                 roomsData={roomsData}
                 onSelectRoom={handleSelectRoom}
+                activeScenario={activeScenario}
               />
 
               {/* Bottom-Left Gesture Hints */}
@@ -276,6 +248,10 @@ export const App: FC = () => {
                 <ChaosSimulation
                   activeScenario={activeScenario}
                   onSelectScenario={handleScenarioSelect}
+                  activeChaos={activeChaos}
+                  onResetAll={resetAllChaos}
+                  onStopChaosRoom={stopChaos}
+                  allRooms={roomsData}
                 />
               </div>
 
@@ -452,6 +428,7 @@ export const App: FC = () => {
               onSelectRoom={handleSelectRoom}
               onToggleDevice={handleToggleDevice}
               onClose={() => setInsightsOpen(false)}
+              onStopChaos={stopChaos}
             />
           ) : (
             <button

@@ -24,6 +24,7 @@ export interface RoomTelemetry {
   hvacActive: boolean;
   occupancy: number;
   devices: DeviceItem[];
+  activeChaos?: ChaosScenario;
 }
 
 export interface Room3DConfig {
@@ -52,6 +53,7 @@ export interface Room3DConfig {
     | 'workshop';
   description?: string;
   telemetry: RoomTelemetry;
+  activeChaos?: ChaosScenario;
 }
 
 export interface FloorLevelConfig {
@@ -63,3 +65,13 @@ export interface FloorLevelConfig {
 }
 
 export type ChaosScenario = 'fire' | 'breakIn' | 'powerOutage' | 'gasLeak' | null;
+
+export interface ActiveChaosInfo {
+  room: string;
+  scenario: NonNullable<ChaosScenario>;
+  startedAt?: number;
+  currentTemp?: number;
+  currentHumidity?: number;
+}
+
+export type ActiveChaosMap = Record<string, ActiveChaosInfo | ChaosScenario>;

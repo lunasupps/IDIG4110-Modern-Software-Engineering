@@ -1,12 +1,14 @@
 import mqtt, { MqttClient } from 'mqtt';
 import { WebSocketServer, WebSocket } from 'ws';
 import { DigitalTwinModel } from './model';
-import { DeviceState, HomeTwinState, WSMessage } from './types';
+import { ChaosEngine } from './chaosEngine';
+import { ChaosEventPayload, DeviceState, HomeTwinState, WSMessage } from './types';
 
 export class DigitalTwinController {
   private model: DigitalTwinModel;
   private wss: WebSocketServer;
   private mqttClient: MqttClient;
+  private chaosEngine: ChaosEngine;
 
   constructor(
     model: DigitalTwinModel,
@@ -21,6 +23,18 @@ export class DigitalTwinController {
       connectTimeout: 5000,
     });
 
+    this.chaosEngine = new ChaosEngine(
+      this.model,
+      (topic, msg) => {
+        if (this.mqttClient.connected) {
+          this.mqttClient.publish(topic, msg, { qos: 1 });
+        }
+      },
+      () => {
+        this.broadcastState();
+      }
+    );
+
     this.initMqtt();
     this.initWebSockets();
   }
@@ -29,11 +43,11 @@ export class DigitalTwinController {
   private initMqtt(): void {
     this.mqttClient.on('connect', () => {
       console.log('Controller: Connected to MQTT Broker successfully');
-      this.mqttClient.subscribe(['home/sensors/#', 'home/telemetry/#', 'home/devices/#'], (err) => {
+      this.mqttClient.subscribe(['home/sensors/#', 'home/telemetry/#', 'home/devices/#', 'home/chaos/#'], (err) => {
         if (err) {
           console.error('Controller: Failed to subscribe to topics:', err);
         } else {
-          console.log('Controller: Subscribed to home/sensors/#, home/telemetry/#, home/devices/#');
+          console.log('Controller: Subscribed to home/sensors/#, home/telemetry/#, home/devices/#, home/chaos/#');
         }
       });
     });
@@ -59,6 +73,18 @@ export class DigitalTwinController {
 
   private processIncomingMqttMessage(topic: string, payload: unknown): void {
     if (!payload || typeof payload !== 'object') return;
+
+    if (topic.startsWith('home/chaos/')) {
+      const chaosPayload = payload as ChaosEventPayload;
+      if (chaosPayload.action === 'start' && chaosPayload.room && chaosPayload.scenario) {
+        this.chaosEngine.startChaos(chaosPayload.room, chaosPayload.scenario);
+      } else if (chaosPayload.action === 'stop' && chaosPayload.room) {
+        this.chaosEngine.stopChaos(chaosPayload.room);
+      } else if (chaosPayload.action === 'reset') {
+        this.chaosEngine.resetAllChaos();
+      }
+      return;
+    }
 
     // Extract device ID from topic if present (e.g. "home/sensors/living_main_light" -> "living_main_light")
     const topicParts = topic.split('/');
@@ -220,6 +246,28 @@ export class DigitalTwinController {
                 this.broadcastState();
               }
               break;
+
+            case 'CHAOS_EVENT':
+              if (msg.payload && typeof msg.payload === 'object') {
+                const chaosPayload = msg.payload as ChaosEventPayload;
+                if (chaosPayload.action === 'start' && chaosPayload.room && chaosPayload.scenario) {
+                  this.chaosEngine.startChaos(chaosPayload.room, chaosPayload.scenario);
+                } else if (chaosPayload.action === 'stop' && chaosPayload.room) {
+                  this.chaosEngine.stopChaos(chaosPayload.room);
+                } else if (chaosPayload.action === 'reset') {
+                  this.chaosEngine.resetAllChaos();
+                }
+
+                // Broadcast on MQTT
+                if (this.mqttClient.connected) {
+                  this.mqttClient.publish(
+                    `home/chaos/${chaosPayload.room || 'all'}`,
+                    JSON.stringify(chaosPayload),
+                    { qos: 1 }
+                  );
+                }
+              }
+              break;
           }
         } catch (err) {
           console.error('Controller: Error processing WebSocket message:', err);
@@ -232,6 +280,7 @@ export class DigitalTwinController {
     const response: WSMessage = {
       type: 'STATE_UPDATE',
       payload: state,
+      chaos: this.chaosEngine.getActiveChaos(),
     };
     if (ws.readyState === WebSocket.OPEN) {
       ws.send(JSON.stringify(response));
@@ -243,6 +292,7 @@ export class DigitalTwinController {
     const message: WSMessage = {
       type: 'STATE_UPDATE',
       payload: this.model.getState(),
+      chaos: this.chaosEngine.getActiveChaos(),
     };
     const payload = JSON.stringify(message);
 
@@ -251,6 +301,10 @@ export class DigitalTwinController {
         client.send(payload);
       }
     });
+  }
+
+  public getChaosEngine(): ChaosEngine {
+    return this.chaosEngine;
   }
 
   public getModel(): DigitalTwinModel {

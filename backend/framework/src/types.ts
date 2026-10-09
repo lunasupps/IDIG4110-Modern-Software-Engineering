@@ -46,15 +46,40 @@ export interface HomeTwinState {
   [deviceId: string]: DeviceState;
 }
 
+export type ChaosScenario = 'fire' | 'breakIn' | 'powerOutage' | 'gasLeak' | null;
+
+export interface ActiveChaosEvent {
+  room: string;
+  scenario: NonNullable<ChaosScenario>;
+  startedAt: number;
+  currentTemp?: number;
+  currentHumidity?: number;
+  step?: number;
+}
+
+export interface ChaosEventPayload {
+  action: 'start' | 'stop' | 'reset';
+  room?: string;
+  scenario?: ChaosScenario;
+}
+
 export type WSMessageType =
   | 'STATE_UPDATE'
   | 'DEVICE_COMMAND'
   | 'GET_STATE'
   | 'GET_ROOM_STATE'
-  | 'TELEMETRY_IN';
+  | 'TELEMETRY_IN'
+  | 'CHAOS_EVENT'
+  | 'CHAOS_STATE';
 
 export interface WSMessage {
   type: WSMessageType;
   room?: string;
-  payload?: HomeTwinState | DeviceState | ReadingPayload | Record<string, unknown>;
+  chaos?: Record<string, ActiveChaosEvent | ChaosScenario>;
+  payload?:
+    | HomeTwinState
+    | DeviceState
+    | ReadingPayload
+    | ChaosEventPayload
+    | Record<string, unknown>;
 }

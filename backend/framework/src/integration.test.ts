@@ -105,6 +105,36 @@ async function testIntegration() {
     setTimeout(() => reject(new Error('WebSocket timeout')), 5000);
   });
 
+  // Test 5: Chaos Engine Fire Simulation & Temp Ramping
+  console.log('--- Testing Chaos Engine Fire Simulation & Temperature Escalation ---');
+  const chaosEngine = controller.getChaosEngine();
+  const initialTemp = model.getDevice('living_temp')?.value as number || 21.4;
+
+  chaosEngine.startChaos('living', 'fire');
+
+  const inChaos = chaosEngine.isRoomInChaos('living');
+  const activeChaos = chaosEngine.getActiveChaos();
+  const livingSmoke = model.getDevice('living_smoke');
+  const fireTemp = model.getDevice('living_temp')?.value as number;
+
+  if (inChaos && activeChaos['living']?.scenario === 'fire' && livingSmoke?.value === true && fireTemp > initialTemp) {
+    console.log(`✓ PASS: Chaos Engine startChaos triggered fire in living room (temp rose from ${initialTemp}°C to ${fireTemp}°C, smoke detector in ALARM)`);
+  } else {
+    throw new Error(`FAIL: Chaos fire failed: inChaos=${inChaos}, smoke=${JSON.stringify(livingSmoke)}, fireTemp=${fireTemp}`);
+  }
+
+  // Stop chaos and verify restoration
+  chaosEngine.stopChaos('living');
+  const restoredChaos = chaosEngine.isRoomInChaos('living');
+  const restoredTemp = model.getDevice('living_temp')?.value as number;
+  const restoredSmoke = model.getDevice('living_smoke')?.value;
+
+  if (!restoredChaos && restoredSmoke === false && restoredTemp === 21.4) {
+    console.log('✓ PASS: Chaos Engine stopChaos cleared fire and restored nominal telemetry');
+  } else {
+    throw new Error(`FAIL: Chaos stop failed: inChaos=${restoredChaos}, smoke=${restoredSmoke}, temp=${restoredTemp}`);
+  }
+
   console.log('All controller integration tests passed successfully!');
   process.exit(0);
 }
