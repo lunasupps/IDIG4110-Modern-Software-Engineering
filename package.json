@@ -8,7 +8,7 @@
     "docker:down": "docker compose down",
     "dev": "npm --prefix frontend run dev",
     "dev:backend": "npm --prefix backend/framework run start",
-    "dev:telemetry": "npm --prefix backend/framework run telemetry:mock",
+    "dev:telemetry": "cd backend/telemetry && go run .",
     "build": "npm run build:backend && npm run build:frontend",
     "build:frontend": "npm --prefix frontend run build",
     "build:backend": "npm --prefix backend/framework run build",

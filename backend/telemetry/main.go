@@ -38,15 +38,14 @@ func main() {
 		log.Printf("Telemetry: MQTT connection notice (will print to stdout and retry broker): %v\n", token.Error())
 	}
 
-	utils.CreateAllDevices(10)
+	sensors := utils.CreateTemperatureSensors(12, 18, 24)
+	doors := utils.CreateEventSensors(12)
+
 	liveDevices := utils.GetLiveDevices()
 	eventDevices := utils.GetEventDevices()
 
 	fmt.Printf("Live Devices: %d\n", len(liveDevices))
 	fmt.Printf("Event Devices: %d\n", len(eventDevices))
-
-	sensors := utils.CreateTemperatureSensors(5, 18, 24)
-	doors := utils.CreateEventSensors(5)
 
 	eng := engine.New()
 	eng.Start(sensors, 0.5, 2*time.Second)

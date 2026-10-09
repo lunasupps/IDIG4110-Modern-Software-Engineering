@@ -4,6 +4,30 @@ import { DigitalTwinModel } from './model';
 import { ChaosEngine } from './chaosEngine';
 import { ChaosEventPayload, DeviceState, HomeTwinState, WSMessage } from './types';
 
+export const ROOM_ORDER_IDS = [
+  'basement_spa',
+  'basement_guest',
+  'basement_lounge',
+  'entrance',
+  'living',
+  'kitchen',
+  'dining',
+  'garage',
+  'master_bedroom',
+  'bathroom',
+  'balcony',
+  'office',
+];
+
+export const getRoomForDeviceId = (deviceId: string | number): string | undefined => {
+  const num = typeof deviceId === 'number' ? deviceId : parseInt(String(deviceId), 10);
+  if (!isNaN(num) && num >= 1 && num <= 100) {
+    const idx = (num - 1) % ROOM_ORDER_IDS.length;
+    return ROOM_ORDER_IDS[idx];
+  }
+  return undefined;
+};
+
 export class DigitalTwinController {
   private model: DigitalTwinModel;
   private wss: WebSocketServer;
@@ -108,7 +132,7 @@ export class DigitalTwinController {
     fallbackId?: string
   ): void {
     const rawId = item.id || item.deviceId || item.device_id || fallbackId;
-    if (!rawId) return;
+    if (rawId === undefined || rawId === null || rawId === '') return;
 
     const deviceId = String(rawId);
     const existing = this.model.getDevice(deviceId);
@@ -127,41 +151,44 @@ export class DigitalTwinController {
         ? rawPower
         : existing?.powerKw;
 
-    const name =
-      (item.name as string) ||
-      existing?.name ||
-      `Device ${deviceId}`;
+    const kindOrType = String(item.type || item.kind || existing?.type || (typeof value === 'boolean' ? 'sensor' : 'temperature'));
+    const isTemp = kindOrType === 'temperature' || kindOrType === 'climate' || kindOrType === 'thermostat';
 
-    const type =
-      (item.type as string) ||
-      (item.kind as string) ||
-      existing?.type ||
-      'sensor';
+    const type = isTemp ? 'climate' : (item.type as string) || (item.kind as string) || existing?.type || 'sensor';
 
+    const mappedRoom = getRoomForDeviceId(deviceId);
     const room =
       (item.room as string) ||
       existing?.room ||
+      mappedRoom ||
       'general';
 
     const unit =
       (item.unit as string) ||
       existing?.unit ||
-      (type === 'sensor' || type === 'climate' || type === 'thermostat' ? '°C' : undefined);
+      (isTemp ? '°C' : undefined);
 
     const stateDescription =
       (item.stateDescription as string) ||
       (item.description as string) ||
-      existing?.stateDescription;
+      existing?.stateDescription ||
+      (typeof value === 'number' && unit ? `${value}${unit}` : typeof value === 'boolean' ? (value ? 'Active' : 'Standby') : undefined);
 
     const statusText =
       (item.statusText as string) ||
       (item.status as string) ||
-      existing?.statusText;
+      existing?.statusText ||
+      (typeof value === 'boolean' ? (value ? 'Active' : 'Standby') : 'Online');
+
+    const name =
+      (item.name as string) ||
+      existing?.name ||
+      (mappedRoom ? `${mappedRoom.replace(/_/g, ' ')} ${isTemp ? 'Temp Sensor' : 'Sensor'}` : `Device ${deviceId}`);
 
     const isInteractive =
       typeof item.isInteractive === 'boolean'
         ? item.isInteractive
-        : existing?.isInteractive;
+        : existing?.isInteractive ?? (typeof value === 'boolean' && type !== 'sensor' && type !== 'motion' && type !== 'smoke' && type !== 'climate' && !isTemp);
 
     const deviceState: DeviceState = {
       id: deviceId,

@@ -132,6 +132,30 @@ export function useDigitalTwin(initialRooms: Room3DConfig[]) {
   };
 }
 
+export const ROOM_ORDER_IDS = [
+  'basement_spa',
+  'basement_guest',
+  'basement_lounge',
+  'entrance',
+  'living',
+  'kitchen',
+  'dining',
+  'garage',
+  'master_bedroom',
+  'bathroom',
+  'balcony',
+  'office',
+];
+
+export const getRoomForDeviceId = (deviceId: string | number): string | undefined => {
+  const num = typeof deviceId === 'number' ? deviceId : parseInt(String(deviceId), 10);
+  if (!isNaN(num) && num >= 1 && num <= 100) {
+    const idx = (num - 1) % ROOM_ORDER_IDS.length;
+    return ROOM_ORDER_IDS[idx];
+  }
+  return undefined;
+};
+
 const isMatchingRoom = (devRoom?: string, roomId?: string) => {
   if (!devRoom || !roomId) return false;
   const d = devRoom.toLowerCase().trim();
@@ -212,7 +236,13 @@ export function applyTwinStateToRooms(
 
     // Check for any newly added devices for this room from twinState that aren't in devices list
     for (const [deviceId, liveDev] of Object.entries(twinState)) {
-      if (isMatchingRoom(liveDev.room, room.id) || liveDev.room?.toLowerCase() === room.name.toLowerCase()) {
+      const mappedRoom = getRoomForDeviceId(deviceId) || getRoomForDeviceId(liveDev.id);
+      const isRoomMatch =
+        isMatchingRoom(liveDev.room, room.id) ||
+        mappedRoom === room.id ||
+        liveDev.room?.toLowerCase() === room.name.toLowerCase();
+
+      if (isRoomMatch) {
         const alreadyExists = updatedDevices.some((d) => d.id === deviceId);
         // Exclude dedicated room temperature/humidity sensors from the device toggle list if they are raw sensors
         const isEnvSensor =
@@ -220,7 +250,9 @@ export function applyTwinStateToRooms(
           deviceId === `${room.id}_humidity` ||
           deviceId.endsWith('_temp') ||
           deviceId.endsWith('_humidity') ||
-          (liveDev.type === 'sensor' && !liveDev.isInteractive && (liveDev.unit === '°C' || liveDev.unit === '%'));
+          ((liveDev.type === 'sensor' || liveDev.type === 'temperature' || liveDev.type === 'climate') &&
+            !liveDev.isInteractive &&
+            (liveDev.unit === '°C' || liveDev.unit === '%'));
 
         if (!alreadyExists && !isEnvSensor) {
           const isOn =
@@ -248,20 +280,26 @@ export function applyTwinStateToRooms(
       }
     }
 
-    // Check for room-level temperature and humidity matching room id
+    // Check for room-level temperature and humidity matching room id or mapped device id
     let roomTempSensorValue: number | undefined;
     let roomHumSensorValue: number | undefined;
 
     for (const [key, dev] of Object.entries(twinState)) {
-      if (
+      const mappedRoom = getRoomForDeviceId(key) || getRoomForDeviceId(dev.id);
+      const isRoomMatch =
         isMatchingRoom(dev.room, room.id) ||
+        mappedRoom === room.id ||
         key.startsWith(room.id) ||
-        key.startsWith(room.id.replace('basement_', ''))
-      ) {
+        key.startsWith(room.id.replace('basement_', ''));
+
+      if (isRoomMatch) {
         if (typeof dev.value === 'number') {
-          if (key.includes('temp') || (!dev.isInteractive && dev.unit === '°C')) {
-            roomTempSensorValue = dev.value;
-          } else if ((dev.type === 'climate' || dev.unit === '°C') && roomTempSensorValue === undefined) {
+          if (
+            key.includes('temp') ||
+            dev.type === 'temperature' ||
+            dev.unit === '°C' ||
+            (!dev.isInteractive && dev.type === 'climate')
+          ) {
             roomTempSensorValue = dev.value;
           }
 

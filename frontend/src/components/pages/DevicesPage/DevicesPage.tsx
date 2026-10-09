@@ -23,6 +23,7 @@ import {
   Plus,
 } from 'lucide-react';
 import type { Room3DConfig, DeviceItem } from '../../../types/room3d';
+import { getRoomForDeviceId } from '../../../hooks/useDigitalTwin';
 import type { HomeTwinState } from '../../../services/digitalTwinService';
 import { FLOORS } from '../../../config/houseLayout';
 import { DeviceToggle } from '../../common/DeviceToggle/DeviceToggle';
@@ -88,7 +89,9 @@ export const DevicesPage: FC<DevicesPageProps> = ({
 
     // 2. Supplement from twinState (to catch all live devices)
     for (const [id, liveDev] of Object.entries(twinState)) {
-      const roomObj = roomMap.get((liveDev.room || '').toLowerCase());
+      const mappedRoom = getRoomForDeviceId(id) || getRoomForDeviceId(liveDev.id);
+      const effectiveRoom = (liveDev.room && liveDev.room !== 'general' ? liveDev.room : mappedRoom || liveDev.room || 'general').toLowerCase();
+      const roomObj = roomMap.get(effectiveRoom);
       const roomName = roomObj ? roomObj.name : liveDev.room || 'General';
       const floor = roomObj ? roomObj.floor : 1;
       const roomType = roomObj ? roomObj.type : 'living';
@@ -105,7 +108,7 @@ export const DevicesPage: FC<DevicesPageProps> = ({
         id,
         name: liveDev.name || existing?.name || id,
         type: liveDev.type || existing?.type || 'sensor',
-        room: liveDev.room || existing?.room || 'general',
+        room: effectiveRoom,
         roomName,
         floor,
         roomType,

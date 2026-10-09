@@ -42,9 +42,9 @@ function runService(name, command, args, cwd, colorCode) {
 // 1. Backend Controller
 runService('BACKEND', 'npm', ['run', 'start'], 'backend/framework', '34');
 
-// 2. Mock Telemetry Streamer (TS)
+// 2. Mock Telemetry Streamer (Go backend in /backend/telemetry)
 setTimeout(() => {
-  runService('TELEMETRY', 'npm', ['run', 'telemetry:mock'], 'backend/framework', '33');
+  runService('TELEMETRY', 'go', ['run', '.'], 'backend/telemetry', '33');
 }, 1500);
 
 // 3. Frontend Web App

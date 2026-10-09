@@ -53,6 +53,23 @@ async function testIntegration() {
     throw new Error(`FAIL: Unexpected go reading state: ${JSON.stringify(humDev)}`);
   }
 
+  // Test 2b: Ingest Go numeric device_id telemetry reading from Go backend
+  const goNumericReading = {
+    device_id: 5,
+    kind: 'temperature',
+    value: 22.8,
+    power_kw: 0.95,
+    timestamp: new Date().toISOString(),
+  };
+
+  (controller as any).processIncomingMqttMessage('home/sensors/5', goNumericReading);
+  const numDev = model.getDevice('5');
+  if (numDev && numDev.value === 22.8 && numDev.room === 'living' && numDev.unit === '°C' && numDev.powerKw === 0.95) {
+    console.log('✓ PASS: Go numeric device ID telemetry mapped correctly to room (living)');
+  } else {
+    throw new Error(`FAIL: Unexpected numeric go reading state: ${JSON.stringify(numDev)}`);
+  }
+
   // Test 3: Verify room state filtering
   const livingRoomDevices = model.getRoomState('living');
   if (livingRoomDevices['living_lights'] && livingRoomDevices['living_lights'].room === 'living') {
