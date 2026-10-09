@@ -39,7 +39,7 @@ func main() {
 	}
 
 	sensors := utils.CreateTemperatureSensors(12, 18, 24)
-	doors := utils.CreateEventSensors(12)
+	//doors := utils.CreateEventSensors(12)
 
 	liveDevices := utils.GetLiveDevices()
 	eventDevices := utils.GetEventDevices()
@@ -53,9 +53,9 @@ func main() {
 		MinTemp: 16, MaxTemp: 26,
 		MinWait: 4 * time.Second, MaxWait: 10 * time.Second,
 	})
-	eng.StartEvents(doors, engine.EventConfig{
-		MinWait: 3 * time.Second, MaxWait: 8 * time.Second,
-	})
+	//eng.StartEvents(doors, engine.EventConfig{
+	//	MinWait: 3 * time.Second, MaxWait: 8 * time.Second,
+	//})
 
 	// Handle graceful shutdown
 	stopChan := make(chan os.Signal, 1)
