@@ -1,0 +1,47 @@
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: mosquitto-broker
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf
+
+  backend:
+    build:
+      context: ./backend/framework
+      dockerfile: Dockerfile
+    container_name: digital-twin-backend
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - MQTT_BROKER_URL=mqtt://mosquitto:1883
+      - PORT=8080
+    depends_on:
+      - mosquitto
+
+  telemetry:
+    build:
+      context: ./backend/telemetry
+      dockerfile: Dockerfile
+    container_name: digital-twin-telemetry
+    restart: unless-stopped
+    environment:
+      - MQTT_BROKER_URL=tcp://mosquitto:1883
+    depends_on:
+      - mosquitto
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: digital-twin-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+      - "3000:80"
+    depends_on:
+      - backend

@@ -1,4 +1,19 @@
 {
+  "name": "digital-twin-platform",
+  "private": true,
+  "scripts": {
+    "start": "node scripts/start-all.js",
+    "start:all": "node scripts/start-all.js",
+    "docker:up": "docker compose up --build",
+    "docker:down": "docker compose down",
+    "dev": "npm --prefix frontend run dev",
+    "dev:backend": "npm --prefix backend/framework run start",
+    "dev:telemetry": "cd backend/telemetry && go run .",
+    "build": "npm run build:backend && npm run build:frontend",
+    "build:frontend": "npm --prefix frontend run build",
+    "build:backend": "npm --prefix backend/framework run build",
+    "test": "npm --prefix backend/framework run test"
+  },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.1",

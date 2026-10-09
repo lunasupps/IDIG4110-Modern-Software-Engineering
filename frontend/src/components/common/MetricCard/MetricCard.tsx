@@ -5,7 +5,7 @@ interface MetricCardProps {
   label: string;
   value: string | number;
   statusText?: string;
-  statusVariant?: 'success' | 'warning' | 'neutral';
+  statusVariant?: 'success' | 'warning' | 'neutral' | 'danger';
 }
 
 export const MetricCard: FC<MetricCardProps> = ({
@@ -17,8 +17,10 @@ export const MetricCard: FC<MetricCardProps> = ({
 }) => {
   const getStatusColor = () => {
     switch (statusVariant) {
+      case 'danger':
+        return 'text-rose-700 bg-rose-50 border-rose-200 font-bold';
       case 'warning':
-        return 'text-amber-700 bg-amber-50 border-amber-200';
+        return 'text-amber-700 bg-amber-50 border-amber-200 font-semibold';
       case 'neutral':
         return 'text-slate-600 bg-slate-100 border-slate-200';
       case 'success':

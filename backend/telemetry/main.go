@@ -1,4 +1,5 @@
-// Package main demonstrates device creation and state manipulation for the telemetry service.
+// Package main demonstrates device creation and state manipulation for the telemetry service,
+// streaming mock telemetry readings over Mosquitto MQTT.
 package main
 
 import (
@@ -6,53 +7,90 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"os/signal"
+	"syscall"
 	"telemetry/engine"
 	"telemetry/utils"
 	"time"
+
+	mqtt "github.com/eclipse/paho.mqtt.golang"
 )
 
 func main() {
-	utils.CreateAllDevices(10)
+	brokerURL := os.Getenv("MQTT_BROKER_URL")
+	if brokerURL == "" {
+		brokerURL = "tcp://localhost:1883"
+	}
+
+	opts := mqtt.NewClientOptions()
+	opts.AddBroker(brokerURL)
+	opts.SetClientID("go-telemetry-engine")
+	opts.SetAutoReconnect(true)
+	opts.SetConnectRetry(true)
+	opts.SetConnectRetryInterval(2 * time.Second)
+
+	client := mqtt.NewClient(opts)
+	mqttConnected := false
+	if token := client.Connect(); token.Wait() && token.Error() == nil {
+		fmt.Printf("Telemetry: Connected to Mosquitto MQTT broker at %s\n", brokerURL)
+		mqttConnected = true
+	} else {
+		log.Printf("Telemetry: MQTT connection notice (will print to stdout and retry broker): %v\n", token.Error())
+	}
+
+	sensors := utils.CreateTemperatureSensors(12, 18, 24)
+	//doors := utils.CreateEventSensors(12)
+
 	liveDevices := utils.GetLiveDevices()
 	eventDevices := utils.GetEventDevices()
 
-	fmt.Printf("Live Devices: %v\n", liveDevices)
-	fmt.Printf("Event Devices: %v\n", eventDevices)
-
-	if len(liveDevices) > 0 {
-		start := liveDevices[0].Value.(float64)
-		utils.ChangeState(liveDevices[0], start+5.0)
-	}
-	if len(eventDevices) > 0 {
-		utils.ChangeState(eventDevices[0], true)
-	}
-
-	fmt.Printf("Live Devices after change: %v\n", liveDevices)
-	fmt.Printf("Event Devices after change: %v\n", eventDevices)
-
-	sensors := utils.CreateTemperatureSensors(1, 18, 24)
-	doors := utils.CreateEventSensors(3)
+	fmt.Printf("Live Devices: %d\n", len(liveDevices))
+	fmt.Printf("Event Devices: %d\n", len(eventDevices))
 
 	eng := engine.New()
-	eng.Start(sensors, 0.5, time.Second)
+	eng.Start(sensors, 0.5, 2*time.Second)
 	eng.RandomizeTargets(engine.RandomConfig{
 		MinTemp: 16, MaxTemp: 26,
-		MinWait: 5 * time.Second, MaxWait: 15 * time.Second,
+		MinWait: 4 * time.Second, MaxWait: 10 * time.Second,
 	})
-	eng.StartEvents(doors, engine.EventConfig{
-		MinWait: 3 * time.Second, MaxWait: 12 * time.Second,
-	})
+	//eng.StartEvents(doors, engine.EventConfig{
+	//	MinWait: 3 * time.Second, MaxWait: 8 * time.Second,
+	//})
+
+	// Handle graceful shutdown
+	stopChan := make(chan os.Signal, 1)
+	signal.Notify(stopChan, os.Interrupt, syscall.SIGTERM)
 
 	go func() {
-		time.Sleep(60 * time.Second)
+		<-stopChan
+		fmt.Println("\nStopping telemetry engine...")
 		eng.Stop()
+		if mqttConnected && client.IsConnected() {
+			client.Disconnect(250)
+		}
+		os.Exit(0)
 	}()
 
 	enc := json.NewEncoder(os.Stdout)
 	for r := range eng.Readings() {
+		data, err := json.Marshal(r)
+		if err != nil {
+			log.Println("marshal error:", err)
+			continue
+		}
+
+		// Print to stdout
 		if err := enc.Encode(r); err != nil {
 			log.Println("encode error:", err)
 		}
+
+		// Publish to Mosquitto MQTT if connected
+		if client.IsConnected() {
+			topic := fmt.Sprintf("home/sensors/%d", r.DeviceID)
+			token := client.Publish(topic, 0, false, data)
+			token.Wait()
+		}
 	}
+
 	fmt.Println("engine stopped")
 }

@@ -1,4 +1,4 @@
-// Package structs defines core data structures representing devices and telemetry state.
+// Package structs define core data structures representing devices and telemetry state.
 package structs
 
 import (
